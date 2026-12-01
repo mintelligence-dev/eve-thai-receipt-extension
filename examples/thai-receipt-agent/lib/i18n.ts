@@ -1,7 +1,7 @@
 import type { Flag } from "@eve-thai-receipt-extension/extractor/core";
 
 export type Lang = "th" | "en";
-export const LANGS: Lang[] = ["th", "en"];
+export const LANGS: Lang[] = ["en", "th"];
 
 type Params = Record<string, string | number>;
 const fill = (tpl: string, p: Params = {}) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(p[k] ?? ""));
@@ -511,7 +511,3 @@ export function apiErrorText(e: ApiError, lang: Lang): string {
   const base = tpl(API[lang][key] ?? API[lang].generic!, { minutes, seconds, fields, pages: e.pages ?? 0, max: e.max ?? 0 });
   return e.detail ? `${base} (${e.detail})` : base;
 }
-
-/** Pick a starting language from the browser's preferences. */
-export const detectLang = (languages: readonly string[]): Lang =>
-  languages.some((l) => l.toLowerCase().startsWith("th")) ? "th" : "en";
