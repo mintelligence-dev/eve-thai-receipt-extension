@@ -17,12 +17,12 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], 
 
 export const metadata: Metadata = {
   title: "Thai Receipt Reader",
-  description: "อ่านใบเสร็จและสลิปโอนเงินภาษาไทยเป็นข้อมูล JSON/CSV ที่แก้ไขได้",
+  description: "Read Thai receipts and transfer slips into editable JSON/CSV.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className={cn(sans.variable, heading.variable, thai.variable, mono.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn(sans.variable, heading.variable, thai.variable, mono.variable)} suppressHydrationWarning>
       <head>
         {/* Apply a saved theme before first paint. Fixed string, no user input. */}
         <script

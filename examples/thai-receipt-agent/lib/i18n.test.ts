@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FlagSchema, SAMPLES, normalizeExtraction } from "@eve-thai-receipt-extension/extractor/core";
-import { T, apiErrorText, detectLang, fieldLabel, flagText, LANGS } from "./i18n";
+import { T, apiErrorText, fieldLabel, flagText, LANGS } from "./i18n";
 
 const today = new Date("2025-10-14T00:00:00Z");
 
@@ -78,13 +78,5 @@ describe("apiErrorText", () => {
   it("falls back for unknown codes and appends operator detail", () => {
     expect(apiErrorText({ code: "nope" }, "en")).toBe("Something went wrong. Please try again.");
     expect(apiErrorText({ code: "extract_failed", detail: "Check key" }, "en")).toMatch(/\(Check key\)$/);
-  });
-});
-
-describe("detectLang", () => {
-  it("picks Thai when any preferred language is Thai, else English", () => {
-    expect(detectLang(["en-US", "th-TH"])).toBe("th");
-    expect(detectLang(["en-US", "ja"])).toBe("en");
-    expect(detectLang([])).toBe("en");
   });
 });

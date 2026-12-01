@@ -19,8 +19,8 @@ import { PdfError, isPdfFile, pdfToImages } from "@/lib/pdf";
 import { SlipCheck } from "./slip-check";
 import { ReceiptFields } from "./receipt-fields";
 import { readNdjson } from "@/lib/ndjson";
-import { LANGS, T, apiErrorText, detectLang, fieldLabel, flagText, tpl, type ApiError, type Dict, type Lang } from "@/lib/i18n";
-import { ArrowLeftIcon, ArrowRightIcon, CameraIcon, CircleCheckIcon, DownloadIcon, UploadIcon, XIcon } from "lucide-react";
+import { LANGS, T, apiErrorText, fieldLabel, flagText, tpl, type ApiError, type Dict, type Lang } from "@/lib/i18n";
+import { ArrowLeftIcon, ArrowRightIcon, CameraIcon, CircleCheckIcon, DownloadIcon, GlobeIcon, MoonIcon, SunIcon, UploadIcon, XIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Segmented } from "@/components/ui/segmented";
 import { Textarea } from "@/components/ui/textarea";
 
 const MAX_PHOTOS = 4;
@@ -57,7 +58,7 @@ function download(name: string, mime: string, text: string) {
 const num = (v: string): number | null => (v === "" ? null : Number(v));
 
 export default function Home() {
-  const [lang, setLang] = useState<Lang>("th");
+  const [lang, setLang] = useState<Lang>("en");
   const [theme, setTheme] = useState<Theme>("light");
   // Photos of one document, in order from the top of the receipt to the bottom.
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -81,12 +82,12 @@ export default function Home() {
   const [notice, setNotice] = useState<{ w: number; h: number } | null>(null);
   const t = T[lang];
 
-  // Start from the saved choice, else the browser's language. Storage can be
-  // unavailable (private mode), so every access is guarded.
+  // English by default; a saved choice wins. Storage can be unavailable
+  // (private mode), so every access is guarded.
   useEffect(() => {
     let saved: string | null = null;
     try { saved = localStorage.getItem(LANG_KEY); } catch {}
-    setLang(saved === "th" || saved === "en" ? saved : detectLang(navigator.languages ?? [navigator.language]));
+    if (saved === "th" || saved === "en") setLang(saved);
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -277,21 +278,20 @@ export default function Home() {
       <header className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="m-0 text-title-1 text-foreground">{t.title}</h1>
-          <div className="flex flex-wrap gap-3">
-            <div className="flex gap-1" role="group" aria-label={t.langLabel}>
-              {LANGS.map((l) => (
-                <Button key={l} size="sm" variant={l === lang ? "default" : "outline"} aria-pressed={l === lang} onClick={() => chooseLang(l)}>
-                  {LANG_NAMES[l]}
-                </Button>
-              ))}
-            </div>
-            <div className="flex gap-1" role="group" aria-label={t.themeLabel}>
-              {THEMES.map((k) => (
-                <Button key={k} size="sm" variant={k === theme ? "default" : "outline"} aria-pressed={k === theme} onClick={() => chooseTheme(k)}>
-                  {t.themes[k]}
-                </Button>
-              ))}
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Segmented
+              label={t.langLabel}
+              value={lang}
+              onChange={chooseLang}
+              options={LANGS.map((l) => ({ value: l, label: LANG_NAMES[l] }))}
+              leading={<GlobeIcon aria-hidden />}
+            />
+            <Segmented
+              label={t.themeLabel}
+              value={theme}
+              onChange={chooseTheme}
+              options={THEMES.map((k) => ({ value: k, label: t.themes[k], icon: k === "light" ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden /> }))}
+            />
           </div>
         </div>
         <p className="lede">{t.tagline}</p>
