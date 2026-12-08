@@ -74,6 +74,15 @@ That is why the app cross-checks the numbers and asks you to confirm anything do
 | Several photos | Photos that look like different receipts are refused. A merged result always carries a yellow "check the lines where the photos meet" flag, and the items-vs-total bar still applies. |
 | Assumed values | A line with only a price is shown as quantity 1 × price (faded italic, marked `assumed` in the JSON). Not done for discounts or unclear layouts. |
 
+### Reading without AI
+
+The web app has a second way to read: choose **Read with: This device (no AI)**. Text recognition ([tesseract.js](https://github.com/naptha/tesseract.js), with the Thai and English language data) runs in the browser, and `parseReceiptText` in the extractor turns the text into the same fields the model returns, by their printed labels (`รวมทั้งสิ้น`, `VAT`, `เลขที่`, `ลูกค้า`...). From there every check, flag and the export lock work as with the AI.
+
+- **Nothing leaves the device**, and no AI is called, so it costs nothing and needs no key. The engine and the language data are served by the app itself from `/ocr/` (copied from `node_modules` by `scripts/copy-ocr-assets.mjs` before `dev` and `build`), never from a CDN. The first use downloads about 8 MB.
+- **It is much less accurate than the AI.** Every result carries a yellow "read without AI" warning. On the synthetic cases in `bench/cases/` (`pnpm bench:ocr`): the quotation passed all 9 scored checks (items in order, the wrapped description as one item), and both addresses came back with their line breaks; the receipt printed in small Thai digits got 2 of 7, because the digits were misread (๘ as ๕, ๖ as ๒): the items-vs-total and date checks flag it, but only as warnings; the blurred photo was refused as not a receipt; the three pages that are not receipts gave nothing. It has **not** been measured on real photos yet.
+- **What it cannot do:** read several overlapping photos of one long receipt (it takes one photo, or the pages of one PDF), tell handwriting apart, find a field that has no printed label, or read an unusual layout. A field it cannot find is left empty, never guessed.
+- The on-device slip QR check works in this mode too.
+
 ### How it works
 
 The model only **transcribes** text exactly as printed (output validated with Zod through the Vercel AI SDK). Deterministic TypeScript then parses digits, dates and amounts (integer satang, so no floating-point error) and runs all the checks above. Prices never come from the model's arithmetic. See [`packages/extractor`](packages/extractor).
@@ -210,6 +219,7 @@ A forged slip looks as real as a genuine one, so the picture alone proves nothin
 ```bash
 pnpm bench -- --dry-run     # plan and rough cost, no calls
 pnpm bench                  # needs AI_GATEWAY_API_KEY in examples/thai-receipt-agent/.env.local
+pnpm bench:ocr              # the no-AI reading, on this machine, free
 ```
 
 It scores each model against ground truth you write (shop, totals, items, tax ID, "must not invent anything on a blank page", …) and prints accuracy, speed and cost. Synthetic cases live in `bench/cases/`. Keep real documents in `bench/private/` (git-ignored). Details: [`bench/README.md`](bench/README.md).
@@ -258,3 +268,5 @@ Issues and pull requests are welcome in English or Thai; see [CONTRIBUTING.md](C
 ### License
 
 [MIT](LICENSE) © M Intelligence
+
+The no-AI reading in the example app uses [tesseract.js](https://github.com/naptha/tesseract.js) and its WebAssembly core (Apache-2.0), and the Tesseract language data for Thai and English (Apache-2.0, packaged as `@tesseract.js-data/tha` and `@tesseract.js-data/eng`).

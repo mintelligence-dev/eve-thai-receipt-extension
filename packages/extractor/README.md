@@ -23,6 +23,14 @@ try {
 
 Browser-safe helpers with no model code (`normalizeExtraction`, `revalidate`, `toJSON`, `toCSV`, `sniffImageType` and the Thai parsers) are at `@mintelligence/eve-thai-receipt-extractor/core`.
 
+**Without a model:** `parseReceiptText(lines)` turns the text of a document (from OCR, such as tesseract.js, or pasted) into the same raw fields, by their printed labels; pass the result to `normalizeExtraction(raw, { reader: "ocr" })` for the checks. It is much less accurate than a vision model and every result carries a `read_without_ai` warning. See [Reading without AI](https://github.com/mintelligence-dev/eve-thai-receipt-extension#reading-without-ai).
+
+```ts
+import { normalizeExtraction, parseReceiptText } from "@mintelligence/eve-thai-receipt-extractor/core";
+
+const receipt = normalizeExtraction(parseReceiptText([{ text: "ใบเสร็จรับเงิน", confidence: 93 } /* , ... one entry per line */]), { reader: "ocr" });
+```
+
 It needs Node 22 or newer and AI Gateway credentials (`AI_GATEWAY_API_KEY`, or Vercel OIDC). The extractor does not store images. Results can hold personal data (names, tax IDs), so treat exports accordingly. To use it in an [eve](https://eve.dev) agent, see [`@mintelligence/eve-thai-receipt`](https://www.npmjs.com/package/@mintelligence/eve-thai-receipt).
 
 Docs, checks and privacy notes: [repository README](https://github.com/mintelligence-dev/eve-thai-receipt-extension#readme). Report security issues through [GitHub private vulnerability reporting](https://github.com/mintelligence-dev/eve-thai-receipt-extension/security/advisories/new), not in a public issue.

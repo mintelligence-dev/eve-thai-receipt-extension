@@ -4,6 +4,7 @@ export * from "./thai.js";
 export * from "./validate.js";
 export { cleanMultiline, normalizeExtraction, revalidate, type RevalidateOptions } from "./normalize.js";
 export { toJSON, toCSV } from "./export.js";
+export { parseReceiptText, tidyOcrText, type ParseTextOptions, type TextLine } from "./text.js";
 export { SAMPLES } from "./samples.js";
 export * from "./score.js";
 export { isDiscountLabel } from "./discount.js";

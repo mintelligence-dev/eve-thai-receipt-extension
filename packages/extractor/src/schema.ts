@@ -197,6 +197,7 @@ export const FlagSchema = z.object({
     "total_words_mismatch",
     "tax_base_mismatch",
     "invalid_buyer_tax_id",
+    "read_without_ai",
   ]),
   severity: z.enum(["error", "warning"]),
   /** English text, for logs and API consumers. */
