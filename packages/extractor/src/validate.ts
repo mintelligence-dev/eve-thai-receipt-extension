@@ -10,6 +10,12 @@ export interface ValidateOptions {
   vatRate?: number;
   /** How many images the result was read from. More than one adds a "check the overlap" flag. */
   imageCount?: number;
+  /**
+   * What read the text: a vision model (the default) or on-device OCR with `parseReceiptText`.
+   * "ocr" adds a warning that the values were read without AI, so a result with no other flag
+   * is not taken for a checked one.
+   */
+  reader?: "model" | "ocr";
 }
 
 /** Above this many similar flags, report one summary flag instead. */

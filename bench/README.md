@@ -13,6 +13,8 @@ pnpm bench -- --concurrency 2                 # fewer parallel calls (the free A
 pnpm bench -- --thinking 0                    # Gemini thinking budget in tokens (0 = off); default is the library's 1024
 ```
 
+No AI: `pnpm bench:ocr` reads the same cases with on-device text recognition and `parseReceiptText` (the web app's "This device (no AI)" mode) and scores them the same way. It runs locally and costs nothing. `--only NAME` and `--cases DIR` work as above; `--show` prints the recognised text, the result and the failed checks. A case in several photos is skipped, since that mode reads one photo.
+
 ## Cases
 
 - `bench/cases/` holds **synthetic** documents kept in the repo (blank page, noise, a notes page that mentions money, a clean and a blurred Thai receipt). Regenerate them with `python3 bench/make-cases.py` (needs Pillow and a Thai font).

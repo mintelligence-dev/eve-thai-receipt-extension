@@ -16,6 +16,7 @@ import {
 } from "@mintelligence/eve-thai-receipt-extractor/core";
 import { ImageError, MAX_UPLOAD_BYTES, looksTooSmall, prepareImage } from "@/lib/image";
 import { PdfError, isPdfFile, pdfToImages } from "@/lib/pdf";
+import { readWithoutAi, type OcrProgress } from "@/lib/ocr";
 import { SlipCheck } from "./slip-check";
 import { ReceiptFields } from "./receipt-fields";
 import { readNdjson } from "@/lib/ndjson";
@@ -33,7 +34,12 @@ import { Textarea } from "@/components/ui/textarea";
 
 const MAX_PHOTOS = 4;
 let nextPhotoId = 1;
-interface Photo { id: number; file: File; url: string }
+/** `fromPdf`: a page of a PDF. Pages do not overlap, so the no-AI reading can take several. */
+interface Photo { id: number; file: File; url: string; fromPdf: boolean }
+/** Who reads the document: the AI model on the server, or text recognition on this device. */
+type Reader = "ai" | "device";
+const READER_KEY = "trr-reader";
+const READERS: Reader[] = ["ai", "device"];
 
 type StreamEvent =
   | { type: "partial"; raw: RawPartial }
@@ -74,8 +80,12 @@ export default function Home() {
   const [showHidden, setShowHidden] = useState(false);
   // Counts the documents shown, so that the field list forgets which fields it has shown.
   const [resultId, setResultId] = useState(0);
-  // Model that read the current document; null for the built-in samples.
+  // Model that read the current document; null for the built-in samples and for the no-AI reading.
   const [model, setModel] = useState<string | null>(null);
+  const [reader, setReader] = useState<Reader>("ai");
+  // The current document was read on this device, without AI.
+  const [onDevice, setOnDevice] = useState(false);
+  const [ocrProgress, setOcrProgress] = useState<OcrProgress | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [preparing, setPreparing] = useState(false);
@@ -102,6 +112,19 @@ export default function Home() {
       setResultId((n) => n + 1);
     }
   }, []);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(READER_KEY);
+      if (saved === "ai" || saved === "device") setReader(saved);
+    } catch {}
+  }, []);
+
+  function chooseReader(next: Reader) {
+    setReader(next);
+    setError(null);
+    try { localStorage.setItem(READER_KEY, next); } catch {}
+  }
 
   useEffect(() => {
     try {
@@ -194,7 +217,7 @@ export default function Home() {
               full = true;
               break;
             }
-            setAllPhotos([...photosRef.current, { id: nextPhotoId++, file, url: URL.createObjectURL(file) }]);
+            setAllPhotos([...photosRef.current, { id: nextPhotoId++, file, url: URL.createObjectURL(file), fromPdf: pages !== null }]);
           }
           if (full) break;
           if (prepared && looksTooSmall(prepared.width, prepared.height)) setNotice({ w: prepared.width, h: prepared.height });
@@ -208,8 +231,32 @@ export default function Home() {
     }
   }
 
+  /** Read on this device, without AI. Nothing is uploaded. */
+  async function extractOnDevice() {
+    // Overlapping photos of a long receipt cannot be merged safely without the model: a line
+    // in the overlap would be counted twice. The pages of a PDF do not overlap.
+    if (photos.length > 1 && !photos.every((p) => p.fromPdf)) return setError({ code: "no_ai_one_photo" });
+    setBusy(true);
+    setError(null);
+    setReviewed(false);
+    setOcrProgress({ stage: "loading", page: 1, pages: photos.length, progress: 0 });
+    try {
+      const read = await readWithoutAi(photos.map((p) => p.file), setOcrProgress);
+      setReceipt(read);
+      setResultId((n) => n + 1);
+      setModel(null);
+      setOnDevice(true);
+    } catch {
+      setError({ code: "ocr_failed" });
+    } finally {
+      setBusy(false);
+      setOcrProgress(null);
+    }
+  }
+
   async function extract() {
     if (photos.length === 0) return;
+    if (reader === "device") return extractOnDevice();
     setBusy(true);
     setError(null);
     setReviewed(false);
@@ -231,6 +278,7 @@ export default function Home() {
           setReceipt(event.receipt);
           setResultId((n) => n + 1);
           setModel(event.model);
+          setOnDevice(false);
         } else {
           finished = true;
           setError(event);
@@ -366,6 +414,15 @@ export default function Home() {
             {photos.length > 1 && <p className="hint">{t.orderHint}</p>}
             {notice && <p className="notice warning">{tpl(t.lowRes, { w: notice.w, h: notice.h })}</p>}
             <div className="row">
+              <Segmented
+                label={t.readerLabel}
+                value={reader}
+                onChange={chooseReader}
+                options={READERS.map((r) => ({ value: r, label: t.readers[r] }))}
+              />
+            </div>
+            {reader === "device" && <p className="hint">{t.deviceHint}</p>}
+            <div className="row">
               <Button onClick={extract} disabled={photos.length === 0 || busy || preparing}>{busy ? t.reading : t.extract}</Button>
               {photos.length > 0 && photos.length < MAX_PHOTOS && (
                 <Button variant="outline" disabled={busy || preparing} onClick={() => inputRef.current?.click()}>{preparing ? t.preparing : t.addPhoto}</Button>
@@ -388,7 +445,8 @@ export default function Home() {
                 {t.camera}
               </Button>
             </div>
-            {photos.length >= 1 && photos.length < MAX_PHOTOS && <p className="hint">{t.longHint}</p>}
+            {/* Several overlapping photos of one long receipt need the AI to merge them. */}
+            {reader === "ai" && photos.length >= 1 && photos.length < MAX_PHOTOS && <p className="hint">{t.longHint}</p>}
             <div className="tips">
               <b className="text-foreground">{t.tipsTitle}</b>
               <ul>
@@ -410,6 +468,7 @@ export default function Home() {
                     setNotice(null);
                     setReviewed(false);
                     setModel(null);
+                    setOnDevice(false);
                     setReceipt(normalizeExtraction(s.raw));
                     setResultId((n) => n + 1);
                   }}
@@ -428,13 +487,20 @@ export default function Home() {
       </section>
 
       {busy && live && <LiveRead raw={live} t={t} />}
+      {busy && ocrProgress && (
+        <p className="muted" role="status" aria-live="polite">
+          {ocrProgress.stage === "loading"
+            ? tpl(t.ocrLoading, { pct: Math.round(ocrProgress.progress * 100) })
+            : tpl(t.ocrReading, { page: ocrProgress.page, pages: ocrProgress.pages, pct: Math.round(ocrProgress.progress * 100) })}
+        </p>
+      )}
 
       {receipt && (
         <section aria-label={t.review}>
           <Card className="gap-0 py-0">
             <div className="card-body">
               <h2 className="text-title-2">{t.review}</h2>
-              <p className="model">{model ? tpl(t.modelUsed, { model }) : t.sampleNoAi}</p>
+              <p className="model">{onDevice ? t.readOnDevice : model ? tpl(t.modelUsed, { model }) : t.sampleNoAi}</p>
 
               {receipt.flags.length > 0 ? (
                 <>

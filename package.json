@@ -11,7 +11,8 @@
     "build:eve": "pnpm --filter @mintelligence/eve-thai-receipt-extractor build && pnpm --filter @mintelligence/eve-thai-receipt build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "bench": "pnpm --filter @mintelligence/eve-thai-receipt-extractor build && node --env-file-if-exists=examples/thai-receipt-agent/.env.local bench/compare.mjs"
+    "bench": "pnpm --filter @mintelligence/eve-thai-receipt-extractor build && node --env-file-if-exists=examples/thai-receipt-agent/.env.local bench/compare.mjs",
+    "bench:ocr": "pnpm --filter @mintelligence/eve-thai-receipt-extractor build && node bench/ocr.mjs"
   },
   "pnpm": {
     "overrides": {

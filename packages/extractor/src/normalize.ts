@@ -194,6 +194,15 @@ export function normalizeExtraction(
     });
   }
 
+  if (options.reader === "ocr") {
+    flags.push({
+      path: "documentType",
+      code: "read_without_ai",
+      severity: "warning",
+      message: "Read on this device without AI: text recognition misreads small print and Thai digits, and fields without a printed label are left empty. Compare every value with the original.",
+    });
+  }
+
   const taxIdText = clean(raw.taxIdText);
   const taxId = taxIdText ? taxIdDigits(taxIdText) || null : null;
   if (taxIdText && taxId) otherScript(taxIdText, "taxId");
@@ -301,7 +310,7 @@ const ITEM_ROW = /^lineItems\.(\d+)$/;
  * flag of a row that is no longer there is dropped rather than put on another row.
  */
 function stillHolds(flag: Flag, before: Receipt, after: Receipt): boolean {
-  if (flag.code === "merged_images") return true; // about the whole document
+  if (flag.code === "merged_images" || flag.code === "read_without_ai") return true; // about the whole document
   if (!FIELD_FLAGS.has(flag.code)) return false; // recomputed by validateReceipt
 
   const cell = ITEM_CELL.exec(flag.path);
@@ -342,7 +351,7 @@ export function revalidate(receipt: Receipt, options: RevalidateOptions = {}): R
   const { previous, ...validateOptions } = options;
 
   const kept = (previous?.flags ?? carried).filter((f) =>
-    f.code === "merged_images" || (previous !== undefined && stillHolds(f, previous, receipt)),
+    f.code === "merged_images" || f.code === "read_without_ai" || (previous !== undefined && stillHolds(f, previous, receipt)),
   );
   // A field that still cannot be read already has an error; don't also say "missing".
   const failed = new Set(kept.filter((f) => f.code === "unparseable").map((f) => f.path));
