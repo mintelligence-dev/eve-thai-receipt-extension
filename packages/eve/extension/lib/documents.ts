@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import {
   DifferentDocumentsError,
+  cleanMultiline,
   HandwritingNotSupportedError,
   MAX_IMAGES,
   ReceiptSchema,
@@ -183,6 +184,8 @@ const textFields = [
   "merchant", "payer", "recipientName", "reference", "taxId", "bookNumber", "merchantAddress", "branch",
   "buyerName", "buyerAddress", "buyerTaxId", "referenceDocument", "totalInWords",
 ] as const;
+/** Text that keeps its printed line breaks. */
+const multilineFields = ["merchantAddress", "buyerAddress"] as const;
 const amountFields = ["subtotal", "vat", "total", "fee", "totalDiscount", "taxableAmount", "exemptAmount"] as const;
 
 export const CorrectionSchema = z.object({
@@ -192,7 +195,7 @@ export const CorrectionSchema = z.object({
       ...Object.fromEntries(amountFields.map((f) => [f, typed.optional()])),
       date: typed.optional().describe("As the person wrote it, e.g. 12/05/2568 or 12 พ.ค. 68. It is parsed by code."),
       time: typed.optional().describe("As the person wrote it, e.g. 14:35 or 14.35 น."),
-      documentType: z.enum(["receipt", "transfer_slip", "unknown"]).optional(),
+      documentType: z.enum(["receipt", "transfer_slip", "quotation", "unknown"]).optional(),
       documentSubtype: z.enum(["receipt", "receipt_tax_invoice", "tax_invoice"]).nullable().optional(),
       paymentMethod: z.enum(["cash", "cheque", "transfer", "card", "other"]).nullable().optional(),
       hasSignature: z.boolean().nullable().optional(),
@@ -222,6 +225,12 @@ export const CorrectionSchema = z.object({
   addLineItems: z
     .array(
       z.object({
+        before: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe("0-based index of the existing line this one is printed above, so the lines stay in the printed order. Omit to add it at the end."),
         description: z.string(),
         quantity: typed.optional(),
         unitPrice: typed.optional(),
@@ -229,7 +238,7 @@ export const CorrectionSchema = z.object({
       }),
     )
     .optional()
-    .describe("Lines the reading missed, added at the end. Values as typed."),
+    .describe("Lines the reading missed, each placed where it is printed (see `before`), else at the end. Values as typed."),
 });
 export type Correction = z.infer<typeof CorrectionSchema>;
 
@@ -252,6 +261,10 @@ export function applyCorrection(receipt: Receipt, correction: Correction, today?
   const fields = (correction.fields ?? {}) as Record<string, unknown>;
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined) continue;
+    if ((multilineFields as readonly string[]).includes(key)) {
+      patch[key] = value === null ? null : cleanMultiline(value as string);
+      continue;
+    }
     if ((amountFields as readonly string[]).includes(key)) {
       patch[key] = parseBaht(key, value as string | null);
     } else if (key === "date") {
@@ -284,7 +297,7 @@ export function applyCorrection(receipt: Receipt, correction: Correction, today?
       continue;
     }
     const at = `lineItems.${edit.index}`;
-    if (edit.description !== undefined) line.description = edit.description;
+    if (edit.description !== undefined) line.description = cleanMultiline(edit.description) ?? "";
     if (edit.amount !== undefined) line.amount = parseBaht(`${at}.amount`, edit.amount);
     if (edit.discount !== undefined) line.discount = parseBaht(`${at}.discount`, edit.discount);
     if (edit.unit !== undefined) line.unit = edit.unit;
@@ -294,17 +307,26 @@ export function applyCorrection(receipt: Receipt, correction: Correction, today?
     if (edit.quantity !== undefined) line.quantity = parseQty(`${at}.quantity`, edit.quantity);
     if (edit.unitPrice !== undefined) line.unitPrice = parseBaht(`${at}.unitPrice`, edit.unitPrice);
   }
+  // A missed line goes where it is printed: above the existing line `before` names (counted
+  // in the document as it was), so the list keeps the printed order.
+  const above = new Map<number, LineItem[]>();
+  const atEnd: LineItem[] = [];
   for (const [i, add] of (correction.addLineItems ?? []).entries()) {
     const at = `addLineItems.${i}`;
-    lines.push({
-      description: add.description,
+    const line: LineItem = {
+      description: cleanMultiline(add.description) ?? "",
       quantity: parseQty(`${at}.quantity`, add.quantity ?? null),
       unitPrice: parseBaht(`${at}.unitPrice`, add.unitPrice ?? null),
       amount: parseBaht(`${at}.amount`, add.amount ?? null),
-    });
+    };
+    if (add.before === undefined) atEnd.push(line);
+    else if (add.before >= receipt.lineItems.length) {
+      throw new DocumentToolError(`There is no line ${add.before} to add a line above (the document has ${receipt.lineItems.length} lines, counted from 0).`);
+    } else above.set(add.before, [...(above.get(add.before) ?? []), line]);
   }
+  const ordered = lines.flatMap((line, i) => [...(above.get(i) ?? []), ...(line ? [line] : [])]);
 
-  const edited = { ...receipt, ...patch, lineItems: lines.filter((l): l is LineItem => l !== null) };
+  const edited = { ...receipt, ...patch, lineItems: [...ordered, ...atEnd] };
   const checked = ReceiptSchema.safeParse(revalidate(edited, { previous: receipt, today }));
   if (!checked.success) throw new DocumentToolError(`The correction does not fit the document: ${checked.error.issues[0]?.message ?? "invalid value"}.`);
   return checked.data;

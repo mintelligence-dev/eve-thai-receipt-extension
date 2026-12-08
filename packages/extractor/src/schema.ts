@@ -8,8 +8,8 @@ import { z } from "zod";
  */
 export const RawExtractionSchema = z.object({
   documentType: z
-    .enum(["receipt", "transfer_slip", "unknown"])
-    .describe("Kind of document in the image."),
+    .enum(["receipt", "transfer_slip", "quotation", "unknown"])
+    .describe("Kind of document in the image. 'quotation' is a price quotation (ใบเสนอราคา / Quotation)."),
   handwritten: z
     .boolean()
     .describe(
@@ -37,7 +37,7 @@ export const RawExtractionSchema = z.object({
     .string()
     .nullable()
     .describe(
-      "Shop name for a receipt, or the recipient (To) name for a transfer slip: the name only, without a bank name, account number, biller ID or shop code. A name that wraps onto a second line is one name.",
+      "Shop name for a receipt, the seller for a quotation, or the recipient (To) name for a transfer slip: the name only, without a bank name, account number, biller ID or shop code. A name that wraps onto a second line is one name.",
     ),
   recipientName: z
     .string()
@@ -55,7 +55,7 @@ export const RawExtractionSchema = z.object({
     .string()
     .nullable()
     .describe(
-      "Transaction reference number on a transfer slip, or the receipt / invoice number on a receipt. Never an account number.",
+      "Transaction reference number on a transfer slip, the receipt / invoice number on a receipt, or the quotation number on a quotation. Never an account number.",
     ),
   referenceLabel: z
     .string()
@@ -81,7 +81,7 @@ export const RawExtractionSchema = z.object({
     .enum(["receipt", "receipt_tax_invoice", "tax_invoice"])
     .nullable()
     .describe(
-      "Receipts only. Which title the document carries: 'receipt' for ใบเสร็จรับเงิน (also when it says it is NOT a tax invoice), 'receipt_tax_invoice' for ใบเสร็จรับเงิน/ใบกำกับภาษี, 'tax_invoice' for ใบกำกับภาษี alone (also 'abbreviated tax invoice'). Null when no such title is printed, and on transfer slips.",
+      "Receipts only. Which title the document carries: 'receipt' for ใบเสร็จรับเงิน (also when it says it is NOT a tax invoice), 'receipt_tax_invoice' for ใบเสร็จรับเงิน/ใบกำกับภาษี, 'tax_invoice' for ใบกำกับภาษี alone (also 'abbreviated tax invoice'). Null when no such title is printed, and on transfer slips and quotations.",
     ),
   bookNumber: z
     .string()
@@ -90,28 +90,28 @@ export const RawExtractionSchema = z.object({
   merchantAddress: z
     .string()
     .nullable()
-    .describe("Receipts only: the seller's address as printed, on one line. Null if not printed."),
+    .describe("Receipts and quotations: the seller's address as printed, keeping its line breaks as \\n. Null if not printed."),
   branch: z
     .string()
     .nullable()
-    .describe("Receipts only: the seller's branch as printed: 'สำนักงานใหญ่' for the head office, or the branch name or number (สาขา ...). Null if not printed."),
+    .describe("Receipts and quotations: the seller's branch as printed: 'สำนักงานใหญ่' for the head office, or the branch name or number (สาขา ...). Null if not printed."),
   buyerName: z
     .string()
     .nullable()
-    .describe("Receipts only: the buyer's name (ชื่อ / นามผู้ซื้อ / ลูกค้า / Customer / Name), the name only. Null if the buyer is not named."),
+    .describe("Receipts and quotations: the buyer's name (ชื่อ / นามผู้ซื้อ / ลูกค้า / Customer / Name), the name only. Null if the buyer is not named."),
   buyerAddress: z
     .string()
     .nullable()
-    .describe("Receipts only: the buyer's address as printed, on one line. Null if not printed."),
+    .describe("Receipts and quotations: the buyer's address as printed, keeping its line breaks as \\n. Null if not printed."),
   buyerTaxIdText: z
     .string()
     .nullable()
-    .describe("Receipts only: the BUYER's tax ID as printed (the seller's goes in taxIdText). Null if not printed."),
+    .describe("Receipts and quotations: the BUYER's tax ID as printed (the seller's goes in taxIdText). Null if not printed."),
   referenceDocument: z
     .string()
     .nullable()
     .describe(
-      "Receipts only: the number of ANOTHER document this one refers to (อ้างอิง / อ้างถึง / ใบส่งสินค้า / PO / order number), not this document's own number. Null if none.",
+      "Receipts and quotations: the number of ANOTHER document this one refers to (อ้างอิง / อ้างถึง / ใบส่งสินค้า / PO / order number), not this document's own number. Null if none.",
     ),
   paymentMethod: z
     .enum(["cash", "cheque", "transfer", "card", "other"])
@@ -119,37 +119,43 @@ export const RawExtractionSchema = z.object({
     .describe(
       "Receipts only: how it was paid, only when the document says so (a ticked box, a stamp, or a printed payment line with an amount). Null when a list of options is printed and none is marked.",
     ),
-  totalDiscountText: z.string().nullable().describe("Receipts only: the total discount (ส่วนลดรวม / ส่วนลด) as printed, as a positive number. Null if none."),
+  totalDiscountText: z.string().nullable().describe("Receipts and quotations: the total discount (ส่วนลดรวม / ส่วนลด) as printed, as a positive number. Null if none."),
   taxableAmountText: z
     .string()
     .nullable()
-    .describe("Receipts only: the amount subject to VAT (มูลค่าสินค้าที่เสียภาษี / ราคาสินค้าไม่รวมภาษี / ฐานภาษี), as printed. Null if not printed."),
+    .describe("Receipts and quotations: the amount subject to VAT (มูลค่าสินค้าที่เสียภาษี / ราคาสินค้าไม่รวมภาษี / ฐานภาษี), as printed. Null if not printed."),
   exemptAmountText: z
     .string()
     .nullable()
-    .describe("Receipts only: the amount exempt from VAT or zero-rated (มูลค่าสินค้าที่ได้รับยกเว้นภาษี / ภาษี 0%), as printed. Null if not printed."),
+    .describe("Receipts and quotations: the amount exempt from VAT or zero-rated (มูลค่าสินค้าที่ได้รับยกเว้นภาษี / ภาษี 0%), as printed. Null if not printed."),
   totalInWords: z
     .string()
     .nullable()
-    .describe("Receipts only: the grand total written in words (ตัวอักษร), copied exactly as printed, for example 'หนึ่งพันสองร้อยบาทถ้วน'. Null if not printed."),
+    .describe("Receipts and quotations: the grand total written in words (ตัวอักษร), copied exactly as printed, for example 'หนึ่งพันสองร้อยบาทถ้วน'. Null if not printed."),
   hasSignature: z
     .boolean()
     .nullable()
     .describe("Receipts only: true if a handwritten signature or a signed stamp is on the receiver's (ผู้รับเงิน / Collector) line, false if that line is visibly empty, null if there is no such line."),
-  lineItems: z.array(
-    z.object({
-      description: z.string(),
-      quantityText: z.string().nullable(),
-      unitPriceText: z.string().nullable(),
-      amountText: z.string().nullable(),
-      unit: z
-        .string()
-        .nullable()
-        .describe("The unit of measure printed for this line (ชิ้น, กล่อง, UNIT, kg). Null if none; never a currency."),
-      productCode: z.string().nullable().describe("The product or item code (รหัสสินค้า) printed for this line. Null if none."),
-      discountText: z.string().nullable().describe("The discount printed for this line (ส่วนลด), as a positive number. Null if none."),
-    }),
-  ),
+  lineItems: z
+    .array(
+      z.object({
+        description: z
+          .string()
+          .describe(
+            "The item's text as printed. A description that wraps onto further lines (with no price of their own) is ONE item: keep its lines, joined with \\n. Never put the printed row number (ลำดับ / No. / #) here.",
+          ),
+        quantityText: z.string().nullable(),
+        unitPriceText: z.string().nullable(),
+        amountText: z.string().nullable(),
+        unit: z
+          .string()
+          .nullable()
+          .describe("The unit of measure printed for this line (ชิ้น, กล่อง, UNIT, kg). Null if none; never a currency."),
+        productCode: z.string().nullable().describe("The product or item code (รหัสสินค้า) printed for this line. Null if none."),
+        discountText: z.string().nullable().describe("The discount printed for this line (ส่วนลด), as a positive number. Null if none."),
+      }),
+    )
+    .describe("Line items in the order they are printed, top to bottom. Never sort, group or merge them."),
   uncertainFields: z
     .array(z.string())
     .describe(
@@ -272,7 +278,7 @@ export type Verification = z.infer<typeof VerificationSchema>;
 
 /** Normalised, editable result shown on the review screen and exported. */
 export const ReceiptSchema = z.object({
-  documentType: z.enum(["receipt", "transfer_slip", "unknown"]),
+  documentType: z.enum(["receipt", "transfer_slip", "quotation", "unknown"]),
   /** Shop, or the payee (recipient) on a transfer slip. */
   merchant: z.string().nullable(),
   /** Sender on a transfer slip. */
@@ -282,7 +288,7 @@ export const ReceiptSchema = z.object({
    * or business name (`merchant`) and a person's name. Null when only one name is shown.
    */
   recipientName: z.string().nullable(),
-  /** Transaction reference on a transfer slip, or the receipt / invoice number. */
+  /** Transaction reference on a transfer slip, the receipt / invoice number, or the quotation number. */
   reference: z.string().nullable(),
   /** The shop's tax ID, digits only. */
   taxId: z.string().nullable(),

@@ -177,6 +177,34 @@ describe("applyCorrection", () => {
     expect(edited.lineItems[0]!.assumed).toBeUndefined();
   });
 
+  it("puts a missed line where it is printed, so the list keeps the printed order", async () => {
+    const receipt = await read(fx.thaiDigitsReceipt, { [at("r.png")]: png });
+    const first = receipt.lineItems[0]!.description;
+    const added = applyCorrection(
+      receipt,
+      { addLineItems: [{ description: "Muffin", amount: "40" }, { description: "Water", amount: "10" }, { description: "Tea", before: 0, amount: "20" }] },
+      today,
+    );
+    expect(added.lineItems.map((l) => l.description)).toEqual(["Tea", first, ...receipt.lineItems.slice(1).map((l) => l.description), "Muffin", "Water"]);
+    // `before` counts the lines as they were, even when one of them is removed in the same correction
+    const swapped = applyCorrection(receipt, { lineItems: [{ index: 0, remove: true }], addLineItems: [{ description: "Tea", before: 0, amount: "20" }] }, today);
+    expect(swapped.lineItems[0]!.description).toBe("Tea");
+    expect(swapped.lineItems).toHaveLength(receipt.lineItems.length);
+    expect(() => applyCorrection(receipt, { addLineItems: [{ description: "Tea", before: 9, amount: "20" }] }, today)).toThrow(/no line 9/);
+  });
+
+  it("keeps the line breaks of an address and of an item description", async () => {
+    const receipt = await read(fx.thaiDigitsReceipt, { [at("r.png")]: png });
+    const fixed = applyCorrection(
+      receipt,
+      { fields: { buyerAddress: " 1 ซอยตัวอย่าง \r\n นนทบุรี 11000 ", documentType: "quotation" }, lineItems: [{ index: 0, description: "ลาเต้เย็น\nแก้วใหญ่" }] },
+      today,
+    );
+    expect(fixed.buyerAddress).toBe("1 ซอยตัวอย่าง\nนนทบุรี 11000");
+    expect(fixed.documentType).toBe("quotation");
+    expect(fixed.lineItems[0]!.description).toBe("ลาเต้เย็น\nแก้วใหญ่");
+  });
+
   it("keeps digits only in a tax ID, as the reading does", async () => {
     const receipt = await read(fx.thaiDigitsReceipt, { [at("r.png")]: png });
     expect(applyCorrection(receipt, { fields: { taxId: "0-1055-12345-67-8" } }, today).taxId).toBe("0105512345678");

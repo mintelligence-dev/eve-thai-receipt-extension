@@ -20,7 +20,7 @@ import { SlipCheck } from "./slip-check";
 import { ReceiptFields } from "./receipt-fields";
 import { readNdjson } from "@/lib/ndjson";
 import { LANGS, T, apiErrorText, fieldLabel, flagText, tpl, type ApiError, type Dict, type Lang } from "@/lib/i18n";
-import { ArrowLeftIcon, ArrowRightIcon, CameraIcon, CircleCheckIcon, DownloadIcon, GlobeIcon, MoonIcon, SunIcon, UploadIcon, XIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, CameraIcon, CircleCheckIcon, DownloadIcon, GlobeIcon, MoonIcon, SunIcon, UploadIcon, XIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -250,6 +250,16 @@ export default function Home() {
     // `previous` lets the flags about how the document was read survive edits to other fields.
     setReceipt((r) => (r ? revalidate({ ...r, ...patch }, { previous: r }) : r));
     setReviewed(false);
+  }
+
+  /** Move a line item one place up or down, so the list can be put in the printed order. */
+  function moveItem(i: number, dir: -1 | 1) {
+    if (!receipt) return;
+    const j = i + dir;
+    if (j < 0 || j >= receipt.lineItems.length) return;
+    const items = [...receipt.lineItems];
+    [items[i], items[j]] = [items[j]!, items[i]!];
+    edit({ lineItems: items });
   }
 
   function editItem(i: number, patch: Partial<LineItem>) {
@@ -503,8 +513,8 @@ export default function Home() {
                                     <div className="c-code" role="cell" data-label={t.colCode}><Input {...at("productCode")} value={it.productCode ?? ""} aria-label={`${t.colCode} ${i + 1}`} onChange={(e) => editItem(i, { productCode: e.target.value || null })} /></div>
                                   )}
                                   <div className="c-name" role="cell" data-label={t.colName}>
-                                    {/* A textarea wraps long names instead of cutting them off. */}
-                                    <Textarea rows={1} {...at("description")} className={`min-h-9 ${at("description").className}`} value={it.description} aria-label={`${t.colName} ${i + 1}`} onChange={(e) => editItem(i, { description: e.target.value.replace(/\n/g, " ") })} />
+                                    {/* A textarea wraps long names instead of cutting them off, and keeps the lines of a description printed over several lines. */}
+                                    <Textarea rows={Math.min(4, it.description.split("\n").length)} {...at("description")} className={`min-h-9 ${at("description").className}`} value={it.description} aria-label={`${t.colName} ${i + 1}`} onChange={(e) => editItem(i, { description: e.target.value })} />
                                   </div>
                                   <div className="c-qty" role="cell" data-label={t.colQty}><Input type="number" step="any" {...at("quantity")} className={`${at("quantity").className} ${it.assumed ? "assumed" : ""}`} title={it.assumed ? t.assumedHint : undefined} value={it.quantity ?? ""} aria-label={`${t.colQty} ${i + 1}`} onChange={(e) => editItem(i, { quantity: num(e.target.value), assumed: false })} /></div>
                                   {withUom && (
@@ -515,7 +525,15 @@ export default function Home() {
                                     <div className="c-discount" role="cell" data-label={t.colDiscount}><Input type="number" step="0.01" min="0" {...at("discount")} value={it.discount ?? ""} aria-label={`${t.colDiscount} ${i + 1}`} onChange={(e) => editItem(i, { discount: num(e.target.value) })} /></div>
                                   )}
                                   <div className="c-amount" role="cell" data-label={t.colAmount}><Input type="number" step="0.01" {...at("amount")} value={it.amount ?? ""} aria-label={`${t.colAmount} ${i + 1}`} onChange={(e) => editItem(i, it.assumed ? { amount: num(e.target.value), unitPrice: num(e.target.value) } : { amount: num(e.target.value) })} /></div>
-                                  <div className="c-del" role="cell"><Button variant="ghost" size="icon" aria-label={tpl(t.removeItem, { n: i + 1 })} onClick={() => edit({ lineItems: receipt.lineItems.filter((_, k) => k !== i) })}><XIcon /></Button></div>
+                                  <div className="c-del" role="cell">
+                                    <Button variant="ghost" size="icon" aria-label={tpl(t.removeItem, { n: i + 1 })} onClick={() => edit({ lineItems: receipt.lineItems.filter((_, k) => k !== i) })}><XIcon /></Button>
+                                    {receipt.lineItems.length > 1 && (
+                                      <>
+                                        <Button variant="ghost" size="icon" disabled={i === 0} aria-label={tpl(t.moveItemUp, { n: i + 1 })} onClick={() => moveItem(i, -1)}><ArrowUpIcon /></Button>
+                                        <Button variant="ghost" size="icon" disabled={i === receipt.lineItems.length - 1} aria-label={tpl(t.moveItemDown, { n: i + 1 })} onClick={() => moveItem(i, 1)}><ArrowDownIcon /></Button>
+                                      </>
+                                    )}
+                                  </div>
                                 </div>
                                 {rowFlags.length > 0 && (
                                   <ul className="item-msgs">

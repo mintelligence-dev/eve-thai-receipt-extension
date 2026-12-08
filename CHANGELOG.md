@@ -2,6 +2,13 @@
 
 Changes that matter to people who install the packages. Versions follow [Semantic Versioning](https://semver.org).
 
+## Quotations, printed order and line breaks (unreleased)
+
+- **Price quotations (ใบเสนอราคา)** are read as a new document type, `documentType: "quotation"`. They get the same checks as a receipt (items against the total, VAT, tax IDs, the total in words); `documentSubtype`, `paymentMethod` and `hasSignature` are always null on a quotation. Code that switches on `documentType` should handle the new value.
+- **Line items keep the printed order.** The model is told never to sort, group or merge lines, and that a printed row number (ลำดับ / No.) is neither a quantity nor a code. In the eve extension, `correct_document` can place a missed line where it is printed (`addLineItems[].before`). The web review screen can move a line up or down.
+- **Line breaks are kept** in item descriptions and in the seller's and buyer's addresses (as `\n`; CRLF becomes LF, blank lines are dropped). Names (`merchant`, `payer`, `recipientName`, `buyerName`) and `branch` are kept on one line. `cleanMultiline` is exported.
+- A quotation sample: `/?sample=quotation`.
+
 ## New package names (unreleased)
 
 The packages move to M Intelligence's npm scope, `@mintelligence`, like the company's other open-source packages:

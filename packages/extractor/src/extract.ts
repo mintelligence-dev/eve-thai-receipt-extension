@@ -6,10 +6,10 @@ import type { ValidateOptions } from "./validate.js";
 
 export const DEFAULT_MODEL = "google/gemini-2.5-flash";
 
-export const SYSTEM_PROMPT = `You read printed Thai receipts and bank transfer slips and return structured data.
+export const SYSTEM_PROMPT = `You read printed Thai receipts, price quotations and bank transfer slips and return structured data.
 Rules:
 - Set "handwritten" to true only when the main content of the document (its amounts, items or date) is handwritten rather than printed or typed. A signature, a stamp or a short handwritten note on an otherwise printed document does not count. If handwritten is true, do not try to read it: return every other field as null, lineItems as [] and uncertainFields as [].
-- First decide what the image shows. Only a printed receipt, tax invoice or bank transfer slip counts. If the image is blank, unreadable, or anything else, set documentType to "unknown", every text field to null and lineItems to []. Never write plausible-looking values for text you cannot actually see.
+- First decide what the image shows. Only a printed receipt, tax invoice, price quotation (ใบเสนอราคา / Quotation, documentType "quotation") or bank transfer slip counts. If the image is blank, unreadable, or anything else, set documentType to "unknown", every text field to null and lineItems to []. Never write plausible-looking values for text you cannot actually see.
 - Copy values exactly as printed, including Thai digits (๑๒๓), Buddhist Era years (2568), and currency symbols. Do not convert, translate, round or calculate.
 - If a field is not visible, return null. Never guess or invent values.
 - For line items, fill quantityText and unitPriceText ONLY when they are printed as their own values. If the receipt shows just one price per line, put it in amountText and leave quantityText and unitPriceText null. Do not assume a quantity of 1 and do not copy the amount into unitPriceText.
@@ -17,6 +17,10 @@ Rules:
 - Some receipts print "quantity * unit price / unit" (for example "2 * 41.00 / ชิ้น") on its own line directly BELOW an item. That line belongs to the item above it, not to the next item.
 - Copy a price without the tax-class letter that may follow it (N, P, T, V...) only if you can; if unsure, copy it as printed.
 - Discounts and promotions are line items with a negative amountText, as printed.
+- List line items in the order they are printed, top to bottom. Never sort, group or merge them, even when two lines look alike.
+- A printed row number (ลำดับ / No. / #) is not part of a line item: never put it in description, quantityText or productCode.
+- An item description that wraps onto further lines with no price of their own is ONE line item: keep those lines in its description, joined with a line break (\\n). Keep the line breaks of an address the same way. Names (merchant, payer, buyer) stay on one line.
+- For a quotation (ใบเสนอราคา): "merchant" is the seller, "referenceText" is the quotation number, "dateText" is the date of the quotation (not the date it is valid until), and the buyer fields describe the customer it is addressed to. documentSubtype, paymentMethod and hasSignature are null, and payer and feeText are null.
 - For a transfer slip: "merchant" is the recipient (To / ไปยัง / ผู้รับ), "payer" is the sender (From / จาก / ผู้โอน), "totalText" is the amount transferred, "feeText" is the fee, "referenceText" is the transaction reference number (if two numbers are printed, use the one labelled transaction reference, เลขที่รายการ or รหัสอ้างอิง), and lineItems must be []. On a receipt, "referenceText" is the receipt or invoice number (Rcpt No., Receipt No., เลขที่ใบเสร็จ), never a POS, machine, permit, terminal, queue or cashier number, and null if no receipt number is printed; always also give "referenceLabel", the label printed next to that number, and payer and feeText are null; on a slip, taxIdText is null.
 - If part of a value is hidden, covered, blurred or cut off (for example a white box over some digits), return null for that field and list it in "uncertainFields". Never return only the visible part of a number or name.
 - Do NOT output bank account numbers, card numbers, phone numbers, or the personal ID number of a customer or of a person on a slip. The only IDs you may output are, on a receipt or tax invoice, the shop's tax ID ("taxIdText") and the buyer's tax ID ("buyerTaxIdText") (TAX ID, เลขประจำตัวผู้เสียภาษี), each copied exactly as printed and each in its own field.
@@ -76,7 +80,7 @@ export interface InputImage {
 
 /** Added to the system prompt when more than one image is given. */
 export const MULTI_IMAGE_PROMPT = `
-You are given several images, in order (Image 1, Image 2, ...). They should be consecutive parts of ONE long receipt or slip, top to bottom, and they may overlap: lines at the bottom of one image can appear again at the top of the next.
+You are given several images, in order (Image 1, Image 2, ...). They should be consecutive parts of ONE long document (a receipt, quotation or slip), top to bottom, and they may overlap: lines at the bottom of one image can appear again at the top of the next.
 - Return ONE merged result for the whole document. Write each printed line once: a line visible in two images because they overlap is one line. Do not drop lines. Do not merge lines that are genuinely repeated in the document (the same item bought twice is two lines): decide by position, using the overlap. If the images are out of order, still read the document from top to bottom.
 - Shop name, tax ID and date come from the first image that shows them. Totals, VAT and payment lines come from the image that shows them.
 - Set "sameDocument" to false if the images do not look like parts of one document: a different shop, a different date or time, a different receipt number, or lines that do not continue from one image to the next. A second photo of the same part is still one document.
