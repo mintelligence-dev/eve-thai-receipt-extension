@@ -21,6 +21,8 @@ import {
 } from "@mintelligence/eve-thai-receipt-extractor";
 import { z } from "zod";
 
+import { OcrUnavailableError, readWithoutModel, type OcrOptions } from "./ocr";
+
 /** Where eve copies the files people attach (see eve's "Inbound attachments"). */
 export const ATTACHMENTS_DIR = "/workspace/.eve/attachments/";
 /** All the photos of one document together. Nothing shrinks them first, unlike the web app. */
@@ -96,6 +98,10 @@ export interface ReadOptions {
   today?: Date;
   /** Test seam: replaces the model call (see extractReceipt). */
   generate?: ExtractOptions["generate"];
+  /** "ocr" reads without a model: text recognition in this process (see ocr.ts). Default "model". */
+  reader?: "model" | "ocr";
+  /** Test seam for reader "ocr": replaces text recognition. */
+  recognize?: OcrOptions["recognize"];
 }
 
 /** Read one document from one or more attached photos. The model only transcribes; the checks are code. */
@@ -122,6 +128,21 @@ export async function readDocument(options: ReadOptions): Promise<Receipt> {
     const mediaType = sniffImageType(bytes);
     if (!mediaType) throw new DocumentToolError(unsupportedFileMessage(bytes));
     images.push({ image: bytes, mediaType });
+  }
+
+  if (options.reader === "ocr") {
+    // Overlapping photos of one long receipt cannot be merged safely without the model:
+    // a line in the overlap would be counted twice.
+    if (images.length > 1) {
+      throw new DocumentToolError("Without AI, one photo is read at a time. Send one photo that shows the whole document, or read each part on its own.");
+    }
+    try {
+      return await readWithoutModel(images[0]!.image, { today: options.today, recognize: options.recognize });
+    } catch (e) {
+      if (e instanceof OcrUnavailableError) throw new DocumentToolError(e.message);
+      const name = e instanceof Error ? e.name : "error";
+      throw new DocumentToolError(`The document could not be read without AI (${name}). Try again, or send a clearer photo.`);
+    }
   }
 
   try {

@@ -25,6 +25,7 @@ export default defineTool({
       readFile: (path) => Promise.resolve(sandbox.readBinaryFile({ path, signal: ctx.abortSignal })),
       model: extension.config.model,
       maxBytes: extension.config.maxBytes,
+      reader: extension.config.reader,
       abortSignal: ctx.abortSignal,
     });
     const { store, id } = addDocument(documents.get(), receipt);
