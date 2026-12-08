@@ -7,8 +7,10 @@
 [![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![eve on npm](https://img.shields.io/npm/v/@eve-thai-receipt-extension/eve?label=eve)](https://www.npmjs.com/package/@eve-thai-receipt-extension/eve)
-[![extractor on npm](https://img.shields.io/npm/v/@eve-thai-receipt-extension/extractor?label=extractor)](https://www.npmjs.com/package/@eve-thai-receipt-extension/extractor)
+[![eve on npm](https://img.shields.io/npm/v/@mintelligence/eve-thai-receipt?label=eve)](https://www.npmjs.com/package/@mintelligence/eve-thai-receipt)
+[![extractor on npm](https://img.shields.io/npm/v/@mintelligence/eve-thai-receipt-extractor?label=extractor)](https://www.npmjs.com/package/@mintelligence/eve-thai-receipt-extractor)
+
+> เปลี่ยนชื่อแพ็กเกจแล้ว: `@eve-thai-receipt-extension/eve` เป็น `@mintelligence/eve-thai-receipt` และ `@eve-thai-receipt-extension/extractor` เป็น `@mintelligence/eve-thai-receipt-extractor` ดู[บันทึกการเปลี่ยนแปลง](CHANGELOG.md)
 
 [English](README.md) · **ภาษาไทย**
 
@@ -127,11 +129,11 @@ pnpm test    # รันเทสต์ทั้งหมด
 ### ใช้แพ็กเกจ
 
 ```bash
-npm install @eve-thai-receipt-extension/extractor
+npm install @mintelligence/eve-thai-receipt-extractor
 ```
 
 ```ts
-import { extractReceipt, DifferentDocumentsError, HandwritingNotSupportedError, toCSV } from "@eve-thai-receipt-extension/extractor";
+import { extractReceipt, DifferentDocumentsError, HandwritingNotSupportedError, toCSV } from "@mintelligence/eve-thai-receipt-extractor";
 
 try {
   const { receipt, usage } = await extractReceipt({
@@ -149,21 +151,21 @@ try {
 }
 ```
 
-ฟังก์ชันที่ใช้ในเบราว์เซอร์ได้ (ไม่มีโค้ดเรียกโมเดล) เช่น `normalizeExtraction`, `revalidate`, `itemsReconcile`, `toJSON`, `toCSV` อยู่ที่ `@eve-thai-receipt-extension/extractor/core`
+ฟังก์ชันที่ใช้ในเบราว์เซอร์ได้ (ไม่มีโค้ดเรียกโมเดล) เช่น `normalizeExtraction`, `revalidate`, `itemsReconcile`, `toJSON`, `toCSV` อยู่ที่ `@mintelligence/eve-thai-receipt-extractor/core`
 
 ### ใช้กับ eve
 
-[`@eve-thai-receipt-extension/eve`](packages/eve) เป็น extension ของ [eve](https://www.npmjs.com/package/eve) คนส่งรูปใบเสร็จหรือสลิปให้ agent ในแชต ตรวจค่าที่อ่านได้ บอกค่าที่ถูกด้วยคำพูดของตัวเอง แล้วขอไฟล์ได้ ติดตั้งในโปรเจกต์ agent (จะได้ `@eve-thai-receipt-extension/extractor` มาด้วย)
+[`@mintelligence/eve-thai-receipt`](packages/eve) เป็น extension ของ [eve](https://www.npmjs.com/package/eve) คนส่งรูปใบเสร็จหรือสลิปให้ agent ในแชต ตรวจค่าที่อ่านได้ บอกค่าที่ถูกด้วยคำพูดของตัวเอง แล้วขอไฟล์ได้ ติดตั้งในโปรเจกต์ agent (จะได้ `@mintelligence/eve-thai-receipt-extractor` มาด้วย)
 
 ```bash
-npm install @eve-thai-receipt-extension/eve
+npm install @mintelligence/eve-thai-receipt
 ```
 
 แล้ว mount แบบนี้
 
 ```ts
 // agent/extensions/receipt.ts
-import receipt from "@eve-thai-receipt-extension/eve";
+import receipt from "@mintelligence/eve-thai-receipt";
 
 export default receipt({ model: process.env.RECEIPT_MODEL || undefined }); // ค่าเริ่มต้น google/gemini-2.5-flash
 ```

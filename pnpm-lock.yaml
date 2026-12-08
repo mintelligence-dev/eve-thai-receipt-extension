@@ -13,10 +13,10 @@ importers:
 
   examples/thai-receipt-agent:
     dependencies:
-      '@eve-thai-receipt-extension/eve':
+      '@mintelligence/eve-thai-receipt':
         specifier: workspace:*
         version: link:../../packages/eve
-      '@eve-thai-receipt-extension/extractor':
+      '@mintelligence/eve-thai-receipt-extractor':
         specifier: workspace:*
         version: link:../../packages/extractor
       '@radix-ui/react-checkbox':
@@ -92,7 +92,7 @@ importers:
 
   packages/eve:
     dependencies:
-      '@eve-thai-receipt-extension/extractor':
+      '@mintelligence/eve-thai-receipt-extractor':
         specifier: workspace:*
         version: link:../extractor
       zod:

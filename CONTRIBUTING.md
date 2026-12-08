@@ -37,8 +37,8 @@ The repository is a pnpm workspace:
 
 | Folder | What it is |
 |---|---|
-| `packages/extractor` | `@eve-thai-receipt-extension/extractor`: the model call, parsing, checks, export and scoring. `./core` is the browser-safe part. |
-| `packages/eve` | `@eve-thai-receipt-extension/eve`: the eve extension (read, correct and export a document attached in a chat). |
+| `packages/extractor` | `@mintelligence/eve-thai-receipt-extractor`: the model call, parsing, checks, export and scoring. `./core` is the browser-safe part. |
+| `packages/eve` | `@mintelligence/eve-thai-receipt`: the eve extension (read, correct and export a document attached in a chat). |
 | `examples/thai-receipt-agent` | The example app, one Next.js project: the web demo (upload, review, export, the optional bank check) and an eve agent that mounts the extension, with an eval. |
 | `bench` | Compare models against documents with known values. |
 
@@ -70,13 +70,13 @@ pnpm test
 
 ## Releases
 
-Maintainers publish to npm with **pnpm**, not npm: `@eve-thai-receipt-extension/eve` depends on the extractor as
+Maintainers publish to npm with **pnpm**, not npm: `@mintelligence/eve-thai-receipt` depends on the extractor as
 `workspace:*`, and `pnpm publish` writes the exact version into the published package, while `npm publish` would ship
 the `workspace:` range as it is. Publish the extractor first:
 
 ```bash
-pnpm --filter @eve-thai-receipt-extension/extractor publish
-pnpm --filter @eve-thai-receipt-extension/eve publish
+pnpm --filter @mintelligence/eve-thai-receipt-extractor publish
+pnpm --filter @mintelligence/eve-thai-receipt publish
 ```
 
 Each package builds itself before publishing (`prepublishOnly`). Then tag the commit `v<version>` and create a GitHub

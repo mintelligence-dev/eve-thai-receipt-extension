@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { RawPartial } from "@eve-thai-receipt-extension/extractor";
+import type { RawPartial } from "@mintelligence/eve-thai-receipt-extractor";
 import {
   SAMPLES,
   compareQrReference,
@@ -13,7 +13,7 @@ import {
   type Flag,
   type LineItem,
   type Receipt,
-} from "@eve-thai-receipt-extension/extractor/core";
+} from "@mintelligence/eve-thai-receipt-extractor/core";
 import { ImageError, MAX_UPLOAD_BYTES, looksTooSmall, prepareImage } from "@/lib/image";
 import { PdfError, isPdfFile, pdfToImages } from "@/lib/pdf";
 import { SlipCheck } from "./slip-check";

@@ -2,13 +2,13 @@
   "name": "thai-receipt-agent",
   "version": "0.0.0",
   "private": true,
-  "description": "Example app for @eve-thai-receipt-extension: the web demo (upload, review, export) and an eve agent that mounts @eve-thai-receipt-extension/eve, in one Next.js project.",
+  "description": "Example app for eve-thai-receipt-extension: the web demo (upload, review, export) and an eve agent that mounts @mintelligence/eve-thai-receipt, in one Next.js project.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "predev": "pnpm --filter @eve-thai-receipt-extension/extractor build && pnpm --filter @eve-thai-receipt-extension/eve build",
+    "predev": "pnpm --filter @mintelligence/eve-thai-receipt-extractor build && pnpm --filter @mintelligence/eve-thai-receipt build",
     "dev": "next dev",
-    "prebuild": "pnpm --filter @eve-thai-receipt-extension/extractor build && pnpm --filter @eve-thai-receipt-extension/eve build",
+    "prebuild": "pnpm --filter @mintelligence/eve-thai-receipt-extractor build && pnpm --filter @mintelligence/eve-thai-receipt build",
     "build": "next build",
     "start": "next start",
     "dev:eve": "eve dev",
@@ -18,8 +18,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@eve-thai-receipt-extension/eve": "workspace:*",
-    "@eve-thai-receipt-extension/extractor": "workspace:*",
+    "@mintelligence/eve-thai-receipt": "workspace:*",
+    "@mintelligence/eve-thai-receipt-extractor": "workspace:*",
     "@radix-ui/react-checkbox": "^1.4.1",
     "@radix-ui/react-label": "^2.1.17",
     "@radix-ui/react-slot": "^1.5.0",

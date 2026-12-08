@@ -1,14 +1,14 @@
-# @eve-thai-receipt-extension/eve
+# @mintelligence/eve-thai-receipt
 
-[eve](https://www.npmjs.com/package/eve) extension that reads **printed** Thai receipts, tax invoices and bank transfer slips from photos attached in a chat, lets the person correct the result in their own words, and exports CSV or JSON. The reading, parsing and checks are [`@eve-thai-receipt-extension/extractor`](../extractor), the same code as the web app in this repository.
+[eve](https://www.npmjs.com/package/eve) extension that reads **printed** Thai receipts, tax invoices and bank transfer slips from photos attached in a chat, lets the person correct the result in their own words, and exports CSV or JSON. The reading, parsing and checks are [`@mintelligence/eve-thai-receipt-extractor`](../extractor), the same code as the web app in this repository.
 
 ```bash
-npm install @eve-thai-receipt-extension/eve
+npm install @mintelligence/eve-thai-receipt
 ```
 
 ```ts
 // agent/extensions/receipt.ts
-import receipt from "@eve-thai-receipt-extension/eve";
+import receipt from "@mintelligence/eve-thai-receipt";
 
 export default receipt({
   model: "google/gemini-2.5-flash", // optional: the model that reads documents, via AI Gateway

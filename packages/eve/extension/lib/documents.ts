@@ -17,7 +17,7 @@ import {
   type Flag,
   type LineItem,
   type Receipt,
-} from "@eve-thai-receipt-extension/extractor";
+} from "@mintelligence/eve-thai-receipt-extractor";
 import { z } from "zod";
 
 /** Where eve copies the files people attach (see eve's "Inbound attachments"). */

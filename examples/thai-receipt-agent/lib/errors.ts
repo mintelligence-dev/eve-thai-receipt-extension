@@ -1,4 +1,4 @@
-import { DifferentDocumentsError, HandwritingNotSupportedError } from "@eve-thai-receipt-extension/extractor";
+import { DifferentDocumentsError, HandwritingNotSupportedError } from "@mintelligence/eve-thai-receipt-extractor";
 
 export interface Classified {
   code: "handwritten" | "different_documents" | "busy" | "extract_failed";
