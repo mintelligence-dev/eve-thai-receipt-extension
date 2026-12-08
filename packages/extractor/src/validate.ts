@@ -107,7 +107,7 @@ export function validateReceipt(
       path: "documentType",
       code: "not_a_receipt",
       severity: "error",
-      message: "This does not look like a receipt or transfer slip. Any data below may be wrong.",
+      message: "This does not look like a receipt, quotation or transfer slip. Any data below may be wrong.",
     });
   }
 

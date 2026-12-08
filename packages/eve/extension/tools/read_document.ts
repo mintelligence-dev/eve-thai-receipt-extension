@@ -7,7 +7,7 @@ import { documents } from "../lib/state";
 
 export default defineTool({
   description:
-    "Read a printed Thai receipt, tax invoice or bank transfer slip from attached photos into checked data. " +
+    "Read a printed Thai receipt, tax invoice, price quotation or bank transfer slip from attached photos into checked data. " +
     "Pass the path from each photo's `Attached file` label. Several photos of ONE long receipt go in one call, " +
     "top to bottom (up to 4); different receipts need one call each. Returns a documentId, the values read, " +
     "and what must be fixed or checked. Every figure you tell the person must come from this result.",

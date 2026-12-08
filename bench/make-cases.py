@@ -106,4 +106,46 @@ expected("different-shops.expected.json", {"different": True})
 c_img, _, _ = long_receipt("RICE HOUSE", "19/05/2026", "000041", [("Pad kra pao", 60.0), ("Pad kra pao", 60.0), ("Cola", 20.0)])
 a_img.save(os.path.join(OUT, "different-days.1.png")); c_img.save(os.path.join(OUT, "different-days.2.png"))
 expected("different-days.expected.json", {"different": True})
+# 8. A price quotation (ใบเสนอราคา): a numbered item table where the first item's description wraps
+# over three lines and the seller's and buyer's addresses take two lines each. The items must come
+# back in the printed order, the row numbers must not become quantities, and the wrapped lines must
+# stay one item.
+def quotation():
+    img = Image.new("RGB", (900, 1180), "white"); d = ImageDraw.Draw(img)
+    f = font(22); fb = font(32); fs = font(20)
+    def at(x, y, text, fnt=f, right=False):
+        d.text((x - d.textlength(text, font=fnt) if right else x, y), text, fill="black", font=fnt)
+    at(40, 40, "บริษัท ตัวอย่างเฟอร์นิเจอร์ จำกัด (สำนักงานใหญ่)", font(26))
+    at(40, 82, "99/9 ถนนสมมติ แขวงตัวอย่าง", fs); at(40, 110, "เขตทดสอบ กรุงเทพฯ 10000", fs)
+    at(40, 138, "เลขประจำตัวผู้เสียภาษี 0105555000129", fs)
+    at(860, 40, "ใบเสนอราคา", fb, right=True); at(860, 84, "QUOTATION", f, right=True)
+    at(560, 140, "เลขที่  QT-2569-0042", f); at(560, 172, "วันที่  01/12/2569", f); at(560, 204, "ยืนราคา  30 วัน", f)
+    at(40, 190, "ลูกค้า  บริษัท ลูกค้าสมมติ จำกัด", f)
+    at(40, 222, "1 ซอยตัวอย่าง ถนนทดลอง", fs); at(40, 250, "อำเภอเมือง จังหวัดนนทบุรี 11000", fs)
+    at(40, 278, "เลขประจำตัวผู้เสียภาษี 0105555000340", fs)
+    y = 330; d.line((40, y, 860, y), fill="black", width=2)
+    cols = [(60, "ลำดับ"), (140, "รายการ"), (560, "จำนวน"), (720, "ราคา/หน่วย"), (860, "จำนวนเงิน")]
+    for x, h in cols: at(x, y + 10, h, f, right=x >= 560)
+    y += 50; d.line((40, y, 860, y), fill="black", width=1); y += 14
+    rows = [("1", ["ชุดโต๊ะประชุม", "ขนาด 240 x 120 ซม.", "สีโอ๊ค"], "1 ชุด", "18,500.00", "18,500.00"),
+            ("2", ["เก้าอี้สำนักงาน รุ่นตัวอย่าง-01"], "8 ตัว", "2,450.00", "19,600.00"),
+            ("3", ["ค่าขนส่งและติดตั้ง"], "1 งาน", "1,500.00", "1,500.00")]
+    for no, desc, qty, unit, amount in rows:
+        at(70, y, no); at(560, y, qty, right=True); at(720, y, unit, right=True); at(860, y, amount, right=True)
+        for k, line in enumerate(desc): at(140, y + 32 * k, line)
+        y += 32 * len(desc) + 18
+    d.line((40, y, 860, y), fill="black", width=1); y += 20
+    for label, value in [("รวมเป็นเงิน", "39,600.00"), ("ภาษีมูลค่าเพิ่ม 7%", "2,772.00"), ("จำนวนเงินรวมทั้งสิ้น", "42,372.00")]:
+        at(520, y, label); at(860, y, value, right=True); y += 36
+    at(40, y + 10, "(สี่หมื่นสองพันสามร้อยเจ็ดสิบสองบาทถ้วน)")
+    at(40, y + 90, "ผู้เสนอราคา ....................", fs); at(520, y + 90, "ผู้อนุมัติ ....................", fs)
+    return img
+save(quotation(), "quotation-thai.png")
+expected("quotation-thai.expected.json", {
+    "merchant": "ตัวอย่างเฟอร์นิเจอร์", "taxId": "0105555000129", "reference": "QT-2569-0042", "date": "2026-12-01",
+    "subtotal": [39600], "vat": 2772, "total": 42372,
+    "lineItems": [{"description": "ชุดโต๊ะประชุม ขนาด 240 x 120 ซม. สีโอ๊ค", "amount": 18500},
+                  {"description": "เก้าอี้สำนักงาน รุ่นตัวอย่าง-01", "amount": 19600},
+                  {"description": "ค่าขนส่งและติดตั้ง", "amount": 1500}],
+})
 print("wrote", sorted(os.listdir(OUT)))

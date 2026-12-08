@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import type { Receipt } from "@mintelligence/eve-thai-receipt-extractor/core";
 import type { Dict } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 
 type Key = Exclude<keyof Receipt, "lineItems" | "flags" | "slipQr" | "verification">;
@@ -39,6 +40,7 @@ const hasValue = (v: unknown) => v !== null && v !== undefined && v !== "";
 export function ReceiptFields({ receipt, edit, cls, hint, t, showAll }: Props) {
   const seen = useRef(new Set<string>());
   const isSlip = receipt.documentType === "transfer_slip";
+  const isQuotation = receipt.documentType === "quotation";
 
   const flagged = new Set(receipt.flags.map((f) => f.path));
   const show = (key: Key | "documentType") => {
@@ -60,6 +62,22 @@ export function ReceiptFields({ receipt, edit, cls, hint, t, showAll }: Props) {
           inputMode={extra.digits ? "numeric" : undefined}
           value={(receipt[key] as string | null | undefined) ?? ""}
           onChange={(e) => set(key, (extra.digits ? e.target.value.replace(/\D/g, "") : e.target.value) || null)}
+        />
+        {hint(key)}
+      </label>
+    );
+
+  /** Text that keeps its printed line breaks, such as an address. */
+  const lines = (key: Key, label: string) =>
+    show(key) && (
+      <label key={key} className="field">
+        {label}
+        <Textarea
+          rows={2}
+          className={`min-h-9 ${cls(key)}`}
+          aria-invalid={cls(key) === "bad" || undefined}
+          value={(receipt[key] as string | null | undefined) ?? ""}
+          onChange={(e) => set(key, e.target.value || null)}
         />
         {hint(key)}
       </label>
@@ -117,22 +135,27 @@ export function ReceiptFields({ receipt, edit, cls, hint, t, showAll }: Props) {
     <div className="fields-grid">
       <label className="field">
         {t.type}
-        <NativeSelect className={cls("documentType")} aria-invalid={cls("documentType") === "bad" || undefined} value={receipt.documentType} onChange={(e) => edit({ documentType: e.target.value as Receipt["documentType"] })}>
+        <NativeSelect className={cls("documentType")} aria-invalid={cls("documentType") === "bad" || undefined} value={receipt.documentType} onChange={(e) => {
+          const documentType = e.target.value as Receipt["documentType"];
+          // The fields a quotation does not have are hidden for one, so they are cleared too rather than exported unseen.
+          edit(documentType === "quotation" ? { documentType, documentSubtype: null, paymentMethod: null, hasSignature: null } : { documentType });
+        }}>
           {(Object.keys(t.docTypes) as (keyof typeof t.docTypes)[]).map((k) => (
             <option key={k} value={k}>{t.docTypes[k]}</option>
           ))}
         </NativeSelect>
         {hint("documentType")}
       </label>
-      {choice("documentSubtype", t.documentSubtype, t.subtypes)}
+      {/* A quotation carries no receipt title, payment or receiver's signature. */}
+      {!isQuotation && choice("documentSubtype", t.documentSubtype, t.subtypes)}
       {text("merchant", isSlip ? t.payee : t.merchant)}
-      {text("merchantAddress", t.merchantAddress)}
+      {lines("merchantAddress", t.merchantAddress)}
       {text("branch", t.branch)}
       {text("taxId", t.taxId, { digits: true })}
       {text("recipientName", t.recipientName, { placeholder: t.recipientNameHint })}
       {text("payer", t.payer)}
       {text("buyerName", t.buyerName)}
-      {text("buyerAddress", t.buyerAddress)}
+      {lines("buyerAddress", t.buyerAddress)}
       {text("buyerTaxId", t.buyerTaxId, { digits: true })}
       <label className="field">
         {t.date}
@@ -152,7 +175,7 @@ export function ReceiptFields({ receipt, edit, cls, hint, t, showAll }: Props) {
         {hint("currency")}
       </label>
       {text("bookNumber", t.bookNumber)}
-      {text("reference", isSlip ? t.reference : t.receiptNumber)}
+      {text("reference", isSlip ? t.reference : isQuotation ? t.quotationNumber : t.receiptNumber)}
       {text("referenceDocument", t.referenceDocument)}
       {money("subtotal", t.subtotal)}
       {money("totalDiscount", t.totalDiscount)}
@@ -162,8 +185,8 @@ export function ReceiptFields({ receipt, edit, cls, hint, t, showAll }: Props) {
       {money("total", isSlip ? t.amountTransferred : t.total)}
       {text("totalInWords", t.totalInWords)}
       {money("fee", t.fee)}
-      {choice("paymentMethod", t.paymentMethod, t.payments)}
-      {signature()}
+      {!isQuotation && choice("paymentMethod", t.paymentMethod, t.payments)}
+      {!isQuotation && signature()}
     </div>
   );
 }

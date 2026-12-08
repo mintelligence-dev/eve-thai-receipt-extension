@@ -24,6 +24,18 @@ const clean = (s: string | null | undefined) => {
   return t ? t : null;
 };
 
+/** A name or other one-line value: a line break the model kept becomes a space. */
+const cleanLine = (s: string | null | undefined) => clean(s?.replace(/\s*[\r\n]+\s*/g, " "));
+
+/**
+ * Text that may span several printed lines (an address, a wrapped item description): each line
+ * trimmed, blank lines dropped, and the line breaks kept as "\n".
+ */
+export function cleanMultiline(s: string | null | undefined): string | null {
+  const lines = (s ?? "").split(/\r\n|\r|\n/).map((l) => l.trim()).filter(Boolean);
+  return lines.length ? lines.join("\n") : null;
+}
+
 /**
  * The total in words as it should be kept: without the brackets, dashes or full stop a receipt
  * prints around it (for example "(One thousand baht only)" or "-เก้าร้อยบาทถ้วน.-"), which the
@@ -146,7 +158,7 @@ export function normalizeExtraction(
   // A transfer slip has no line items; anything the model listed is a misread
   // of the slip's own fields (From, To, fee...), so it is dropped.
   const parsedItems: LineItem[] = (raw.documentType === "transfer_slip" ? [] : raw.lineItems).map((item, i) => ({
-    description: item.description.trim(),
+    description: cleanMultiline(item.description) ?? "",
     quantity: (() => {
       const q = clean(item.quantityText);
       if (q === null) return null;
@@ -186,22 +198,25 @@ export function normalizeExtraction(
   const taxId = taxIdText ? taxIdDigits(taxIdText) || null : null;
   if (taxIdText && taxId) otherScript(taxIdText, "taxId");
 
-  // The fields below belong to receipts; a slip has none of them, whatever the model made of it.
+  // The fields below belong to receipts (and, most of them, to quotations); a slip has none of
+  // them, whatever the model made of it.
   const onReceipt = raw.documentType !== "transfer_slip";
+  // A quotation is not a receipt: it has no receipt title, nobody has paid, and nobody signed for money.
+  const quotation = raw.documentType === "quotation";
   const buyerTaxIdText = onReceipt ? clean(raw.buyerTaxIdText) : null;
   const buyerTaxId = buyerTaxIdText ? taxIdDigits(buyerTaxIdText) || null : null;
   if (buyerTaxIdText && buyerTaxId) otherScript(buyerTaxIdText, "buyerTaxId");
   const receiptOnly = onReceipt
     ? {
-        documentSubtype: raw.documentSubtype ?? null,
+        documentSubtype: quotation ? null : (raw.documentSubtype ?? null),
         bookNumber: clean(raw.bookNumber),
-        merchantAddress: clean(raw.merchantAddress),
-        branch: clean(raw.branch),
-        buyerName: clean(raw.buyerName),
-        buyerAddress: clean(raw.buyerAddress),
+        merchantAddress: cleanMultiline(raw.merchantAddress),
+        branch: cleanLine(raw.branch),
+        buyerName: cleanLine(raw.buyerName),
+        buyerAddress: cleanMultiline(raw.buyerAddress),
         buyerTaxId,
         referenceDocument: clean(raw.referenceDocument),
-        paymentMethod: raw.paymentMethod ?? null,
+        paymentMethod: quotation ? null : (raw.paymentMethod ?? null),
         totalDiscount: (() => {
           const d = money(raw.totalDiscountText, "totalDiscount");
           return d === null ? null : Math.abs(d);
@@ -209,15 +224,15 @@ export function normalizeExtraction(
         taxableAmount: money(raw.taxableAmountText, "taxableAmount"),
         exemptAmount: money(raw.exemptAmountText, "exemptAmount"),
         totalInWords: cleanWords(raw.totalInWords),
-        hasSignature: raw.hasSignature ?? null,
+        hasSignature: quotation ? null : (raw.hasSignature ?? null),
       }
     : {};
 
   const base: Omit<Receipt, "flags"> = {
     documentType: raw.documentType,
-    merchant: clean(raw.merchant),
-    payer: clean(raw.payer),
-    recipientName: clean(raw.recipientName),
+    merchant: cleanLine(raw.merchant),
+    payer: cleanLine(raw.payer),
+    recipientName: cleanLine(raw.recipientName),
     reference: referenceFrom(raw),
     fee: money(raw.feeText, "fee"),
     taxId: taxId,

@@ -29,6 +29,9 @@ Open-source AI tool that turns **printed** Thai receipts and bank transfer slips
 - **A very long receipt can be photographed in up to 4 photos**, in order from top to bottom, overlapping by a few lines. They are read as one receipt, and the app **checks that they really are the same one**: photos that look like different receipts are refused with a message instead of being merged.
 - **Receipts and tax invoices:** shop name, shop tax ID, receipt number, date and time, subtotal, VAT, total and line items.
 - **Transfer slips:** payee, payer, amount, fee, reference number, date and time.
+- **Price quotations (ใบเสนอราคา):** the seller, the customer, the quotation number and date, the line items, VAT and total, checked the same way as a receipt. A quotation has no receipt title, payment or receiver's signature, so those fields stay empty.
+- **Line items stay in the printed order**, top to bottom, and can be moved up or down on the review screen. A printed row number (ลำดับ / No.) is not taken for a quantity or a code.
+- **Text printed over several lines keeps its line breaks:** an item description that wraps onto a second line stays one item, and addresses keep their lines. Names stay on one line. In the CSV such a cell is quoted, as the CSV format allows.
 - Reads Thai numerals (๑๒๓), Buddhist Era dates (`12/05/2568` → `2025-05-12`), Thai and English month names, two-digit years, `฿` / `บาท` / `BHT` / `THB`, and mixed Thai–English text.
 - Understands common receipt layouts: prices followed by a tax-class letter (`48.75 N`), prices with a unit suffix (`41.00 / ชิ้น`), add-on lines whose price is already included in the line above, and discounts shown as negative lines.
 - **Flags what a person should check** (yellow = please confirm, red = must fix before export). See [What it checks](#what-it-checks).
@@ -108,7 +111,7 @@ pnpm dev     # the web demo and the agent, http://localhost:3000
 pnpm test    # all tests
 ```
 
-No key yet? On the page, press one of the synthetic samples (or open `/?sample=transfer-slip`, `/?sample=thai-receipt`, `/?sample=needs-review`, `/?sample=addon-discount`) to try the review screen without calling a model.
+No key yet? On the page, press one of the synthetic samples (or open `/?sample=transfer-slip`, `/?sample=thai-receipt`, `/?sample=needs-review`, `/?sample=addon-discount`, `/?sample=quotation`) to try the review screen without calling a model.
 
 | Variable | Default | Purpose |
 |---|---|---|
