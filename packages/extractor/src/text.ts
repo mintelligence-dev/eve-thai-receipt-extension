@@ -351,7 +351,9 @@ export function parseReceiptText(input: string | TextLine[], options: ParseTextO
       const address: string[] = [];
       for (let k = name + 1; k < totalsStart && address.length < 4; k++) {
         const seg = lines[k]!.segments[0] ?? "";
-        if (!ADDRESS.test(seg) || TAX_LABEL.test(seg) || BUYER.test(seg) || REFERENCE.test(seg)) break;
+        if (TAX_LABEL.test(seg) || BUYER.test(seg) || REFERENCE.test(seg)) break;
+        if (!/\p{L}{2}/u.test(seg)) continue; // OCR noise between the lines (a stray mark, a box)
+        if (!ADDRESS.test(seg)) break;
         address.push(seg);
         used.add(k);
       }
@@ -369,7 +371,9 @@ export function parseReceiptText(input: string | TextLine[], options: ParseTextO
       const address: string[] = [];
       for (let k = buyerLine + 1; k < totalsStart && address.length < 4; k++) {
         const s = lines[k]!.segments[0] ?? "";
-        if (!ADDRESS.test(s) || TAX_LABEL.test(s) || REFERENCE.test(s)) break;
+        if (TAX_LABEL.test(s) || REFERENCE.test(s)) break;
+        if (!/\p{L}{2}/u.test(s)) continue; // OCR noise between the lines (a stray mark, a box)
+        if (!ADDRESS.test(s)) break;
         address.push(s);
         used.add(k);
       }
