@@ -1,4 +1,4 @@
-import { HandwritingNotSupportedError } from "@eve-thai-receipt-extension/extractor";
+import { HandwritingNotSupportedError } from "@mintelligence/eve-thai-receipt-extractor";
 import { describe, expect, it } from "vitest";
 import { classifyError, describeFailure } from "./errors";
 

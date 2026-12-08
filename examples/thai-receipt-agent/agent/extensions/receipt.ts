@@ -1,4 +1,4 @@
-import receipt from "@eve-thai-receipt-extension/eve";
+import receipt from "@mintelligence/eve-thai-receipt";
 
 // Mounts the extension as "receipt": its tools become receipt__read_document,
 // receipt__correct_document and receipt__export_document, and its instructions are added.

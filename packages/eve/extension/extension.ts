@@ -1,4 +1,4 @@
-import { DEFAULT_MODEL } from "@eve-thai-receipt-extension/extractor";
+import { DEFAULT_MODEL } from "@mintelligence/eve-thai-receipt-extractor";
 import { defineExtension } from "eve/extension";
 import { z } from "zod";
 

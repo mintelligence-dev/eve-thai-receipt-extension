@@ -7,8 +7,10 @@ Turn photos of **printed** Thai receipts, tax invoices and bank transfer slips i
 [![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![eve on npm](https://img.shields.io/npm/v/@eve-thai-receipt-extension/eve?label=eve)](https://www.npmjs.com/package/@eve-thai-receipt-extension/eve)
-[![extractor on npm](https://img.shields.io/npm/v/@eve-thai-receipt-extension/extractor?label=extractor)](https://www.npmjs.com/package/@eve-thai-receipt-extension/extractor)
+[![eve on npm](https://img.shields.io/npm/v/@mintelligence/eve-thai-receipt?label=eve)](https://www.npmjs.com/package/@mintelligence/eve-thai-receipt)
+[![extractor on npm](https://img.shields.io/npm/v/@mintelligence/eve-thai-receipt-extractor?label=extractor)](https://www.npmjs.com/package/@mintelligence/eve-thai-receipt-extractor)
+
+> The packages were renamed: `@eve-thai-receipt-extension/eve` is now `@mintelligence/eve-thai-receipt`, and `@eve-thai-receipt-extension/extractor` is now `@mintelligence/eve-thai-receipt-extractor`. See the [changelog](CHANGELOG.md).
 
 **English** · [ภาษาไทย](README.th.md)
 
@@ -127,11 +129,11 @@ The page shows what the model has read as it goes (the API's `?stream=1` mode se
 ### Use the package
 
 ```bash
-npm install @eve-thai-receipt-extension/extractor
+npm install @mintelligence/eve-thai-receipt-extractor
 ```
 
 ```ts
-import { extractReceipt, DifferentDocumentsError, HandwritingNotSupportedError, toCSV } from "@eve-thai-receipt-extension/extractor";
+import { extractReceipt, DifferentDocumentsError, HandwritingNotSupportedError, toCSV } from "@mintelligence/eve-thai-receipt-extractor";
 
 try {
   const { receipt, usage } = await extractReceipt({
@@ -149,21 +151,21 @@ try {
 }
 ```
 
-Browser-safe helpers (no model code), such as `normalizeExtraction`, `revalidate`, `itemsReconcile`, `toJSON` and `toCSV`, are at `@eve-thai-receipt-extension/extractor/core`.
+Browser-safe helpers (no model code), such as `normalizeExtraction`, `revalidate`, `itemsReconcile`, `toJSON` and `toCSV`, are at `@mintelligence/eve-thai-receipt-extractor/core`.
 
 ### Use with eve
 
-[`@eve-thai-receipt-extension/eve`](packages/eve) is an [eve](https://www.npmjs.com/package/eve) extension: a person sends a photo of a receipt or slip to your agent in a chat, checks what was read, corrects it in their own words and asks for the file. Install it in your agent project (it brings `@eve-thai-receipt-extension/extractor` with it):
+[`@mintelligence/eve-thai-receipt`](packages/eve) is an [eve](https://www.npmjs.com/package/eve) extension: a person sends a photo of a receipt or slip to your agent in a chat, checks what was read, corrects it in their own words and asks for the file. Install it in your agent project (it brings `@mintelligence/eve-thai-receipt-extractor` with it):
 
 ```bash
-npm install @eve-thai-receipt-extension/eve
+npm install @mintelligence/eve-thai-receipt
 ```
 
 Then mount it:
 
 ```ts
 // agent/extensions/receipt.ts
-import receipt from "@eve-thai-receipt-extension/eve";
+import receipt from "@mintelligence/eve-thai-receipt";
 
 export default receipt({ model: process.env.RECEIPT_MODEL || undefined }); // default google/gemini-2.5-flash
 ```

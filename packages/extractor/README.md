@@ -1,9 +1,9 @@
-# @eve-thai-receipt-extension/extractor
+# @mintelligence/eve-thai-receipt-extractor
 
 Read **printed** Thai receipts, tax invoices and bank transfer slips into checked, editable data. A vision model (any `provider/model` on [Vercel AI Gateway](https://vercel.com/docs/ai-gateway)) only transcribes the text. Deterministic code then parses Thai digits, Buddhist Era dates and amounts (in integer satang), runs the checks, and exports JSON or CSV. A person reviews the result before it is used.
 
 ```ts
-import { extractReceipt, DifferentDocumentsError, HandwritingNotSupportedError, toCSV } from "@eve-thai-receipt-extension/extractor";
+import { extractReceipt, DifferentDocumentsError, HandwritingNotSupportedError, toCSV } from "@mintelligence/eve-thai-receipt-extractor";
 
 try {
   const { receipt } = await extractReceipt({
@@ -21,9 +21,9 @@ try {
 }
 ```
 
-Browser-safe helpers with no model code (`normalizeExtraction`, `revalidate`, `toJSON`, `toCSV`, `sniffImageType` and the Thai parsers) are at `@eve-thai-receipt-extension/extractor/core`.
+Browser-safe helpers with no model code (`normalizeExtraction`, `revalidate`, `toJSON`, `toCSV`, `sniffImageType` and the Thai parsers) are at `@mintelligence/eve-thai-receipt-extractor/core`.
 
-It needs Node 22 or newer and AI Gateway credentials (`AI_GATEWAY_API_KEY`, or Vercel OIDC). The extractor does not store images. Results can hold personal data (names, tax IDs), so treat exports accordingly. To use it in an [eve](https://eve.dev) agent, see [`@eve-thai-receipt-extension/eve`](https://www.npmjs.com/package/@eve-thai-receipt-extension/eve).
+It needs Node 22 or newer and AI Gateway credentials (`AI_GATEWAY_API_KEY`, or Vercel OIDC). The extractor does not store images. Results can hold personal data (names, tax IDs), so treat exports accordingly. To use it in an [eve](https://eve.dev) agent, see [`@mintelligence/eve-thai-receipt`](https://www.npmjs.com/package/@mintelligence/eve-thai-receipt).
 
 Docs, checks and privacy notes: [repository README](https://github.com/mintelligence-dev/eve-thai-receipt-extension#readme). Report security issues through [GitHub private vulnerability reporting](https://github.com/mintelligence-dev/eve-thai-receipt-extension/security/advisories/new), not in a public issue.
 
