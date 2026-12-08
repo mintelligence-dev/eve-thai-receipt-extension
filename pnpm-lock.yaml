@@ -108,6 +108,12 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@tesseract.js-data/eng':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/tha':
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -117,6 +123,9 @@ importers:
       eve:
         specifier: 1.9.0
         version: 1.9.0(ai@7.1.1(zod@4.6.7))(next@16.5.0(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.3.4(@types/node@26.6.11)(jiti@2.7.0))
+      tesseract.js:
+        specifier: 7.0.0
+        version: 7.0.0
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

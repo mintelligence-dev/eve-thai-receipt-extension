@@ -13,7 +13,14 @@ import receipt from "@mintelligence/eve-thai-receipt";
 export default receipt({
   model: "google/gemini-2.5-flash", // optional: the model that reads documents, via AI Gateway
   maxBytes: 10 * 1024 * 1024,       // optional: all photos of one document together
+  // reader: "ocr",                  // optional: read without any model (see below)
 });
+```
+
+**Without AI:** `reader: "ocr"` reads with text recognition ([tesseract.js](https://github.com/naptha/tesseract.js)) in the agent's own process and finds the values by their printed labels; no model is called and the image goes nowhere else. It is much less accurate than a model (small Thai digits are often misread), reads one photo at a time, and every result carries a `read_without_ai` warning. It needs three optional packages in the agent:
+
+```bash
+npm install tesseract.js @tesseract.js-data/tha @tesseract.js-data/eng
 ```
 
 Tools (prefixed with the mount name, e.g. `receipt__read_document`):
@@ -22,7 +29,7 @@ Tools (prefixed with the mount name, e.g. `receipt__read_document`):
 - `correct_document`: changes as the person typed them; amounts, dates and times are parsed by code and every check runs again.
 - `export_document`: CSV or JSON, refused while anything must still be fixed.
 
-Not in this version: reading PDFs and checking a slip with the bank. See the [repository README](https://github.com/mintelligence-dev/eve-thai-receipt-extension#use-with-eve) for privacy notes: photos are not shrunk or stripped of EXIF data, and the image reaches both the agent's model and the reading model.
+Not in this version: reading PDFs and checking a slip with the bank. Price quotations (ใบเสนอราคา) are read as their own document type. See the [repository README](https://github.com/mintelligence-dev/eve-thai-receipt-extension#use-with-eve) for privacy notes: photos are not shrunk or stripped of EXIF data, and the image reaches both the agent's model and the reading model.
 
 Report security issues through [GitHub private vulnerability reporting](https://github.com/mintelligence-dev/eve-thai-receipt-extension/security/advisories/new), not in a public issue.
 

@@ -47,6 +47,12 @@ Reply in the person's language and keep it short:
 - The export can hold personal data (names, tax IDs), so share it only with the person who sent the photo.
 - After a successful export, give the content in a code block named with `filename`.
 
+## Read without AI
+
+If a result has a `read_without_ai` warning, it was read by text recognition, not by a model: tell
+the person, in a few words, that more values may be wrong or missing than usual, and ask them to
+check every field against the paper.
+
 ## What this does not do
 
 - It does not judge whether a slip or receipt is genuine. Checking a slip with the bank is not part of

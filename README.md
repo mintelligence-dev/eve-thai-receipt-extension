@@ -196,7 +196,7 @@ What the eve path does **not** do yet, and how its privacy differs from the web 
 
 - **No PDF and no bank check.** Both use browser code here (pdf.js, and jsQR to find the slip's QR code). A PDF or HEIC file is refused with what to send instead.
 - **Photos are not shrunk or cleaned first.** In the web app the browser removes EXIF data such as the GPS location before upload; in a chat the photo reaches the agent as the person sent it, and eve keeps a copy in the session's sandbox (`/workspace/.eve/attachments/`) for the life of the session.
-- **The image goes to a model twice:** to the agent's own model, which eve shows each attached image to (up to 3 MiB), and to the model that reads the document. Choose both, and the channel, with the same care as in [Privacy and data](#privacy-and-data).
+- **The image goes to a model twice:** to the agent's own model, which eve shows each attached image to (up to 3 MiB), and to the model that reads the document. Choose both, and the channel, with the same care as in [Privacy and data](#privacy-and-data). With `reader: "ocr"` the document is read by text recognition in the agent's process instead (see [Reading without AI](#reading-without-ai); install `tesseract.js @tesseract.js-data/tha @tesseract.js-data/eng` in the agent), so only the agent's own model sees the image.
 
 ### Checking a slip with the bank
 

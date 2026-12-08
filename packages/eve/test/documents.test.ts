@@ -115,6 +115,50 @@ describe("readDocument", () => {
   });
 });
 
+describe("readDocument without a model (reader: ocr)", () => {
+  // Synthetic quotation from bench/make-cases.py.
+  const quotation = new Uint8Array(readFileSync(fileURLToPath(new URL("../../../bench/cases/quotation-thai.png", import.meta.url))));
+  const ocrToday = new Date("2026-12-09T00:00:00Z");
+
+  it("reads a quotation with tesseract in this process: items in order, wrapped description kept, no-AI warning", async () => {
+    const receipt = await readDocument({
+      paths: [at("q.png")],
+      readFile: reader({ [at("q.png")]: quotation }),
+      model: "unused/model",
+      reader: "ocr",
+      today: ocrToday,
+      generate: () => { throw new Error("the model must not be called"); },
+    });
+    expect(receipt.documentType).toBe("quotation");
+    expect(receipt.total).toBe(42372);
+    expect(receipt.lineItems.map((i) => i.description)).toEqual([
+      "ชุดโต๊ะประชุม\nขนาด 240 x 120 ซม.\nสีโอ๊ค",
+      "เก้าอี้สำนักงาน รุ่นตัวอย่าง-01",
+      "ค่าขนส่งและติดตั้ง",
+    ]);
+    expect(receipt.flags.map((f) => f.code)).toEqual(["read_without_ai"]);
+  }, 60_000);
+
+  it("reads one photo at a time, and still refuses what is not an image", async () => {
+    const recognize = async () => [{ text: "ใบเสร็จรับเงิน" }, { text: "รวมทั้งสิ้น 100.00" }];
+    await expect(
+      readDocument({ paths: [at("a.png"), at("b.png")], readFile: reader({ [at("a.png")]: png, [at("b.png")]: png }), model: "m", reader: "ocr", recognize }),
+    ).rejects.toThrow(/one photo is read at a time/);
+    await expect(
+      readDocument({ paths: [at("a.pdf")], readFile: reader({ [at("a.pdf")]: new TextEncoder().encode("%PDF-1.7") }), model: "m", reader: "ocr", recognize }),
+    ).rejects.toThrow(/PDF/);
+    const r = await readDocument({ paths: [at("a.png")], readFile: reader({ [at("a.png")]: png }), model: "m", reader: "ocr", recognize, today });
+    expect(r.total).toBe(100);
+  });
+
+  it("passes on a failure of text recognition as a message for the person", async () => {
+    const recognize = async () => { throw new TypeError("boom"); };
+    await expect(
+      readDocument({ paths: [at("a.png")], readFile: reader({ [at("a.png")]: png }), model: "m", reader: "ocr", recognize }),
+    ).rejects.toThrow(DocumentToolError);
+  });
+});
+
 describe("the session's documents", () => {
   it("gives each document its own id and keeps the latest ones", async () => {
     const receipt = await read(fx.thaiDigitsReceipt, { [at("r.png")]: png });
