@@ -21,10 +21,15 @@ export class OcrUnavailableError extends Error {
 
 type Tesseract = typeof import("tesseract.js");
 
+// Not a string literal on purpose: eve's bundler resolves a literal import when the agent is
+// built, so `eve build` failed in every agent without these optional packages, even with the
+// default reader. Built this way, the package is only looked for when reader is "ocr".
+const TESSERACT = ["tesseract", "js"].join(".");
+
 async function loadTesseract(): Promise<Tesseract> {
   try {
     // CommonJS package: depending on the bundler, its exports arrive as the module or as `default`.
-    const mod = (await import("tesseract.js")) as Partial<Tesseract> & { default?: Tesseract };
+    const mod = (await import(TESSERACT)) as Partial<Tesseract> & { default?: Tesseract };
     return (typeof mod.createWorker === "function" ? mod : mod.default!) as Tesseract;
   } catch {
     throw new OcrUnavailableError(`Reading without AI needs these packages in the agent: npm install ${OCR_PACKAGES}`);
