@@ -167,13 +167,17 @@ try {
 
 ### ใช้กับ eve
 
-[`@mintelligence/eve-thai-receipt`](packages/eve) เป็น extension ของ [eve](https://www.npmjs.com/package/eve) คนส่งรูปใบเสร็จหรือสลิปให้ agent ในแชต ตรวจค่าที่อ่านได้ บอกค่าที่ถูกด้วยคำพูดของตัวเอง แล้วขอไฟล์ได้ ติดตั้งในโปรเจกต์ agent (จะได้ `@mintelligence/eve-thai-receipt-extractor` มาด้วย)
+[`@mintelligence/eve-thai-receipt`](packages/eve) เป็น extension ของ [eve](https://www.npmjs.com/package/eve) คนส่งรูปใบเสร็จหรือสลิปให้ agent ในแชต ตรวจค่าที่อ่านได้ บอกค่าที่ถูกด้วยคำพูดของตัวเอง แล้วขอไฟล์ได้ วิธีที่เร็วที่สุดคือรันคำสั่งเดียวในโปรเจกต์ agent คำสั่งนี้ติดตั้งแพ็กเกจ (ได้ `@mintelligence/eve-thai-receipt-extractor` มาด้วย) และเขียนไฟล์ `agent/extensions/receipt.ts` ให้
+
+```bash
+eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-thai-receipt/r/receipt.json
+```
+
+หรือทำเองก็ได้ ติดตั้งแพ็กเกจ แล้ว mount แบบนี้
 
 ```bash
 npm install @mintelligence/eve-thai-receipt
 ```
-
-แล้ว mount แบบนี้
 
 ```ts
 // agent/extensions/receipt.ts

@@ -2,6 +2,12 @@
 
 Changes that matter to people who install the packages. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.2.1
+
+`@mintelligence/eve-thai-receipt` only; the extractor stays at 0.2.0.
+
+- **`eve add`**: the package now ships an eve registry item, so `eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-thai-receipt/r/receipt.json` installs it and writes `agent/extensions/receipt.ts` in one step. The item is built from `packages/eve/registry/` by `scripts/build-registry.mjs`, and it pins the package to the same version.
+
 ## 0.2.0
 
 Both packages, `@mintelligence/eve-thai-receipt-extractor` and `@mintelligence/eve-thai-receipt`, go to 0.2.0. It holds everything in the three sections below.

@@ -167,13 +167,17 @@ Browser-safe helpers (no model code), such as `normalizeExtraction`, `revalidate
 
 ### Use with eve
 
-[`@mintelligence/eve-thai-receipt`](packages/eve) is an [eve](https://www.npmjs.com/package/eve) extension: a person sends a photo of a receipt or slip to your agent in a chat, checks what was read, corrects it in their own words and asks for the file. Install it in your agent project (it brings `@mintelligence/eve-thai-receipt-extractor` with it):
+[`@mintelligence/eve-thai-receipt`](packages/eve) is an [eve](https://www.npmjs.com/package/eve) extension: a person sends a photo of a receipt or slip to your agent in a chat, checks what was read, corrects it in their own words and asks for the file. The quickest way is one command in your agent project. It installs the package (which brings `@mintelligence/eve-thai-receipt-extractor` with it) and writes `agent/extensions/receipt.ts`:
+
+```bash
+eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-thai-receipt/r/receipt.json
+```
+
+Or do the same by hand: install the package, then mount it.
 
 ```bash
 npm install @mintelligence/eve-thai-receipt
 ```
-
-Then mount it:
 
 ```ts
 // agent/extensions/receipt.ts

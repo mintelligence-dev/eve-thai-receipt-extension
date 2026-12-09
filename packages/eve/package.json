@@ -1,6 +1,6 @@
 {
   "name": "@mintelligence/eve-thai-receipt",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "eve extension: read printed Thai receipts, tax invoices and bank transfer slips from attached photos into checked, editable data, then export JSON or CSV.",
   "keywords": [
     "eve",
@@ -31,6 +31,7 @@
   },
   "files": [
     "dist",
+    "r",
     "README.md",
     "LICENSE"
   ],
@@ -45,10 +46,10 @@
     }
   },
   "scripts": {
-    "build": "eve extension build",
+    "build": "eve extension build && node scripts/build-registry.mjs",
     "typecheck": "tsc && tsc -p tsconfig.test.json",
     "test": "vitest run",
-    "prepublishOnly": "eve extension build"
+    "prepublishOnly": "eve extension build && node scripts/build-registry.mjs"
   },
   "dependencies": {
     "@mintelligence/eve-thai-receipt-extractor": "workspace:*",

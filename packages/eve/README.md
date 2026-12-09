@@ -3,8 +3,10 @@
 [eve](https://www.npmjs.com/package/eve) extension that reads **printed** Thai receipts, tax invoices and bank transfer slips from photos attached in a chat, lets the person correct the result in their own words, and exports CSV or JSON. The reading, parsing and checks are [`@mintelligence/eve-thai-receipt-extractor`](../extractor), the same code as the web app in this repository.
 
 ```bash
-npm install @mintelligence/eve-thai-receipt
+eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-thai-receipt/r/receipt.json
 ```
+
+That installs the package and writes `agent/extensions/receipt.ts` below. By hand: `npm install @mintelligence/eve-thai-receipt`, then add the file.
 
 ```ts
 // agent/extensions/receipt.ts
