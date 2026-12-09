@@ -2,6 +2,19 @@
 
 Changes that matter to people who install the packages. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.2.2
+
+`@mintelligence/eve-thai-receipt` only.
+
+- **`eve build` works without the optional text-recognition packages.** 0.2.0 and 0.2.1 imported `tesseract.js` with a literal import, which eve's bundler resolves when the agent is built, so an agent that had not installed `tesseract.js` failed to build even with the default `reader: "model"`. The package is now looked for only when `reader: "ocr"` reads a document.
+- Known limit: in a deployed agent, `reader: "ocr"` may not find `tesseract.js`, since the bundler no longer sees the import. Reading with the model is unaffected.
+
+## 0.2.1
+
+`@mintelligence/eve-thai-receipt` only; the extractor stays at 0.2.0.
+
+- **`eve add`**: the package now ships an eve registry item, so `eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-thai-receipt/r/receipt.json` installs it and writes `agent/extensions/receipt.ts` in one step. The item is built from `packages/eve/registry/` by `scripts/build-registry.mjs`, and it pins the package to the same version.
+
 ## 0.2.0
 
 Both packages, `@mintelligence/eve-thai-receipt-extractor` and `@mintelligence/eve-thai-receipt`, go to 0.2.0. It holds everything in the three sections below.

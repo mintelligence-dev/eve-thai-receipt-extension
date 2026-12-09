@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "eve-thai-receipt-extension",
+  "homepage": "https://github.com/mintelligence-dev/eve-thai-receipt-extension",
+  "items": [
+    {
+      "name": "receipt",
+      "type": "registry:item",
+      "title": "Thai receipt reader",
+      "description": "Read printed Thai receipts, tax invoices and bank transfer slips from attached photos into checked data, correct it, and export JSON or CSV.",
+      "dependencies": ["@mintelligence/eve-thai-receipt@{{version}}"],
+      "files": [
+        {
+          "path": "receipt/receipt.ts",
+          "type": "registry:file",
+          "target": "agent/extensions/receipt.ts"
+        }
+      ]
+    }
+  ]
+}
