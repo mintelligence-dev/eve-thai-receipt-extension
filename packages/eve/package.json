@@ -58,11 +58,11 @@
   "devDependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/tha": "1.0.0",
-    "@types/node": "^26.6.11",
-    "ai": "^7.1.1",
+    "@types/node": "^26.6.12",
+    "ai": "^7.1.16",
     "eve": "1.10.0",
     "tesseract.js": "7.0.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^8.3.7",
     "vitest": "^5.1.2"
   },
